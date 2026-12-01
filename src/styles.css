@@ -197,6 +197,8 @@ html.is-loading .stage {
   letter-spacing: 0.9em;
   padding-left: 0.9em;
   color: var(--ink);
+  direction: ltr; /* the mark always reads O-S-A, also in Arabic */
+  unicode-bidi: isolate;
 }
 .loader-line {
   width: min(220px, 50vw);
@@ -750,6 +752,10 @@ html.is-loading .ctl .lang span.is-on {
   overflow: visible;
   display: block;
   pointer-events: none;
+}
+.menu .word {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .menu .word.has-damma {
   padding-top: 0.42em;
@@ -2253,7 +2259,7 @@ html[lang='ar'] .p-logo-row {
 html[lang='ar'] {
   --font: 'Century Gothic Local', 'Century Gothic', CenturyGothic, 'Cairo', 'Jost', Futura, 'Trebuchet MS', sans-serif;
 }
-html[lang='ar'] body *:not(.menu):not(.menu *):not(.lang):not(.lang *) {
+html[lang='ar'] body *:not(.menu):not(.menu *):not(.lang):not(.lang *):not(.loader-mark):not(.loader-mark *) {
   letter-spacing: 0;
 }
 html[lang='ar'] .page > *,
