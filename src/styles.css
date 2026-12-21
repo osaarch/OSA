@@ -2371,373 +2371,144 @@ html[lang='ar'] .works-list a {
   overflow: visible;
 }
 
-/* ── WORKS: the studio — a private room in black and white (src/pages/Works.jsx) ───────── */
-.studio {
-  --st-wall: #0d0d0d;
-  --st-wall-b: #050505;
-  --st-wall-side: #090909;
-  --st-ceiling: #040404;
-  --st-floor-a: #141414;
-  --st-floor-b: #1d1d1d;
-  --st-line: rgba(255, 255, 255, 0.1);
-  --st-line-strong: rgba(255, 255, 255, 0.42);
-  --st-light: #ffffff;
-  --st-window: rgba(255, 255, 255, 0.1);
-  --st-lamp: #0a0a0a;
-  --st-desk: #101010;
-  --st-desk-edge: #080808;
-  --st-obj: #161616;
-  --st-mat: #0b0b0b;
-  position: relative;
-  overflow: hidden;
-  padding: 0;
+/* ── WORKS: the category chooser — words, and under them an album ───────── */
+.works-choose {
+  box-sizing: border-box;
   min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(90px, 12vh, 150px) var(--pad) clamp(36px, 6vh, 70px) calc(var(--rail) + var(--pad));
 }
-/* by Day the studio is the same room with the light on: white walls, black lines */
-html:not(.is-night):not(.is-dark) .studio {
-  --st-wall: #f1f1f1;
-  --st-wall-b: #e4e4e4;
-  --st-wall-side: #e8e8e8;
-  --st-ceiling: #f7f7f7;
-  --st-floor-a: #d9d9d9;
-  --st-floor-b: #c8c8c8;
-  --st-line: rgba(0, 0, 0, 0.12);
-  --st-line-strong: rgba(0, 0, 0, 0.5);
-  --st-light: #ffffff;
-  --st-window: rgba(255, 255, 255, 0.85);
-  --st-lamp: #ffffff;
-  --st-desk: #ededed;
-  --st-desk-edge: #cfcfcf;
-  --st-obj: #fafafa;
-  --st-mat: #f6f6f6;
+/* the words on the left (never larger than the OSA mark), the open album to their right */
+.wc-zone {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(28px, 3.5vw, 64px);
 }
-/* the stage keeps the room's 16:9 and always covers the page */
-.st-stage {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(100%, calc(100vh * 16 / 9));
-  aspect-ratio: 16 / 9;
-  transform: translate(-50%, -50%);
+.wc-words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  font-size: clamp(20px, 2.6vw, 40px);
 }
-.st-room {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-/* the lamp's light, moving onto the picture under the pointer */
-.st-spot {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(circle at var(--sx, 50%) var(--sy, 40%), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) var(--sr, 22vw));
-  transition: opacity 0.6s;
-}
-html:not(.is-night):not(.is-dark) .st-spot {
-  background: radial-gradient(circle at var(--sx, 50%) var(--sy, 40%), rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) var(--sr, 22vw));
-}
-.st-stage.has-over .st-spot {
-  opacity: 1;
-}
-/* the lights come on when the room is entered */
-.st-dark {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: #000;
-  animation: stLights 1.8s var(--ease-out) 0.15s both;
-}
-html:not(.is-night):not(.is-dark) .st-dark {
-  background: #fff;
-}
-@keyframes stLights {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-.st-wall,
-.st-group,
-.st-items {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.st-cat,
-.st-item {
-  pointer-events: auto;
-}
-.st-cat {
-  position: absolute;
-  font-size: clamp(11px, 1.05vw, 16px);
-  letter-spacing: 0.34em;
+.wc-word {
+  font-size: 1em;
+  line-height: 1.25;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--ink-2);
-  white-space: nowrap;
   transition: color 0.5s;
-  animation: capIn 1.1s var(--ease-out) 0.9s both;
+  animation: capIn 1.1s var(--ease-out) both;
 }
-.st-cat:hover,
-.st-cat:focus-visible {
-  color: var(--ink);
+.wc-word:nth-child(2) {
+  animation-delay: 0.12s;
 }
-/* a picture on the wall: grey, framed, with a mat; it lights up under the pointer */
-.st-item {
-  position: absolute;
-  display: block;
-  box-sizing: border-box;
-  padding: 0.5vw;
-  background: var(--st-mat);
-  border: 1px solid var(--st-line-strong);
-  box-shadow: 0 1.2vw 2.2vw rgba(0, 0, 0, 0.45);
-  color: inherit;
-  text-decoration: none;
-  transition: opacity 0.6s, box-shadow 0.6s, transform 0.6s var(--ease-out);
-  animation: stHang 1.2s var(--ease-out) calc(0.7s + var(--i, 1) * 0.14s) both;
+.wc-word:nth-child(3) {
+  animation-delay: 0.24s;
 }
-html:not(.is-night):not(.is-dark) .st-item {
-  box-shadow: 0 1.2vw 2.2vw rgba(0, 0, 0, 0.18);
-}
-.st-item .frame-img,
-.st-item .frame-ph {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(1) contrast(1.05) brightness(0.8);
-  transition: filter 0.6s;
-}
-.st-item .frame-ph {
-  background: var(--st-line);
-}
-.st-item.is-lit .frame-img,
-.st-item:focus-visible .frame-img {
-  filter: none;
-}
-.st-item.is-lit {
-  transform: translateY(-0.3vw);
-}
-.st-item.is-dim {
-  opacity: 0.5;
-}
-.st-item:focus-visible {
-  outline: 1px solid var(--ink);
-  outline-offset: 4px;
-}
-/* a piece stands on a shelf: a plinth under it, no mat */
-.st-item.is-piece {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  box-shadow: none;
-}
-.st-item.is-piece::after {
-  content: '';
-  position: absolute;
-  left: -14%;
-  right: -14%;
-  bottom: -1.6vw;
-  height: 1px;
-  background: var(--st-line-strong);
-}
-.st-title {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 0.7vw);
-  width: 100%;
-  line-height: 1.5;
-  font-size: clamp(9px, 0.8vw, 12px);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+.wc-zone.has-active .wc-word {
   color: var(--ink-3);
-  transition: color 0.5s;
 }
-.st-item.is-piece .st-title {
-  top: calc(100% + 2.2vw);
-}
-.st-item.is-lit .st-title {
+.wc-zone.has-active .wc-word.is-active {
   color: var(--ink);
 }
-@keyframes stHang {
-  from {
-    opacity: 0;
-    transform: translateY(1.4vw);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.wc-albums {
+  position: relative;
+  height: clamp(280px, 50vh, 520px);
 }
-html[lang='ar'] .st-cat,
-html[lang='ar'] .st-title {
-  letter-spacing: 0;
-}
-
-/* ── WORKS: the walkable studio (src/pages/Works.jsx, src/scene/studio) ───────────────────── */
-.studio3 {
-  --ink: #ffffff;
-  --ink-2: rgba(255, 255, 255, 0.78);
-  --ink-3: rgba(255, 255, 255, 0.5);
-  --line: rgba(255, 255, 255, 0.18);
-  background: #030303;
-  overflow: hidden;
-  color: #fff;
-}
-.st3-canvas {
+.wc-album {
   position: absolute;
   inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(18px);
+  transition: opacity 0.6s ease, transform 0.8s var(--ease-out), visibility 0s 0.6s;
+}
+html[lang='ar'] .wc-album {
+  transform: translateX(-18px);
+}
+.wc-album.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.7s ease 0.1s, transform 0.9s var(--ease-out) 0.1s;
+}
+.wc-album-title {
+  display: none;
+}
+.wc-tiles {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(14px, 1.6vw, 28px);
+  height: 100%;
+  margin-right: calc(-1 * var(--pad));
+  padding-right: var(--pad);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   cursor: grab;
 }
-.st3-canvas:active {
+.wc-tiles::-webkit-scrollbar {
+  display: none;
+}
+html[lang='ar'] .wc-tiles {
+  margin-right: 0;
+  padding-right: 0;
+  margin-left: calc(-1 * var(--pad));
+  padding-left: var(--pad);
+}
+.wc-tiles:active {
   cursor: grabbing;
 }
-.st3-canvas canvas {
+/* each picture keeps its own proportions: the height is shared, the width follows the image */
+.wc-tiles {
+  --cap: clamp(44px, 7vh, 60px);
+}
+.wc-tile {
+  position: relative;
   display: block;
-  outline: none;
+  flex: 0 0 auto;
+  height: 100%;
+  box-sizing: border-box;
+  padding-bottom: var(--cap);
+  text-decoration: none;
 }
-/* the lights come on when the room is entered */
-.st3-dark {
-  position: absolute;
-  inset: 0;
-  background: #030303;
-  pointer-events: none;
-  animation: stLights 2.2s var(--ease-out) 0.2s both;
+.wc-tile .frame-img,
+.wc-tile .frame-ph {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: none;
+  transition: filter 0.8s ease;
 }
-@keyframes stLights {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+.wc-tile .frame-ph {
+  aspect-ratio: 4 / 3;
 }
-/* the project you are standing at: its name, and the way in */
-.st3-card {
+.wc-tile:hover .frame-img,
+.wc-tile:active .frame-img,
+.wc-tile:focus-visible .frame-img {
+  filter: none;
+}
+.wc-tile-t {
   position: absolute;
   left: 0;
   right: 0;
-  margin: 0 auto;
-  width: fit-content;
-  max-width: calc(100% - var(--pad) * 2);
-  bottom: clamp(56px, 9vh, 96px);
-  display: grid;
-  justify-items: center;
-  gap: 0.7em;
-  color: #fff;
-  text-decoration: none;
-  text-align: center;
-  animation: capIn 0.9s var(--ease-out) both;
-  text-shadow: 0 0 18px #000, 0 0 6px #000;
-}
-.st3-card small {
-  font-size: 11px;
-  letter-spacing: 0.34em;
+  bottom: 0;
+  font-size: clamp(11px, 0.9vw, 14px);
+  line-height: 1.5;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ink-2);
-}
-.st3-card b {
-  font-weight: 400;
-  font-size: clamp(22px, 2.6vw, 40px);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.st3-card span {
-  font-size: 11px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  padding: 0.9em 1.6em;
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(6px);
-  transition: background 0.4s, color 0.4s;
-}
-.st3-card:hover span,
-.st3-card:focus-visible span {
-  background: #fff;
-  color: #000;
-}
-/* the index: every table in the room, in words — it takes you to it */
-.st3-index {
-  position: absolute;
-  right: var(--pad);
-  bottom: var(--pad);
-  display: grid;
-  gap: 1.4em;
-  text-align: right;
-  justify-items: end;
+  transition: color 0.5s;
   pointer-events: none;
 }
-.st3-cat {
-  display: grid;
-  gap: 0.65em;
-  justify-items: end;
-}
-.st3-cat > a {
-  pointer-events: auto;
-  text-decoration: none;
-  animation: capIn 1.1s var(--ease-out) calc(1.2s + var(--i, 0) * 0.15s) both;
-}
-.st3-cat-t {
-  font-size: 10px;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.st3-cat-t:hover {
+.wc-tile:hover .wc-tile-t,
+.wc-tile:focus-visible .wc-tile-t {
   color: var(--ink);
-}
-.st3-item {
-  font-size: 12px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  transition: color 0.4s;
-}
-.st3-item:hover,
-.st3-item.is-on {
-  color: #fff;
-}
-.st3-hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  text-align: center;
-  top: clamp(26px, 4vh, 40px);
-  margin: 0;
-  font-size: 10.5px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  white-space: nowrap;
-  pointer-events: none;
-  transition: opacity 1.4s;
-  animation: capIn 1.1s var(--ease-out) 2.2s both;
-}
-.st3-hint.is-gone {
-  opacity: 0 !important;
-  animation: none;
-}
-html[lang='ar'] .studio3 :is(.st3-card, .st3-index, .st3-hint, .st3-card *, .st3-index *) {
-  letter-spacing: 0;
-  text-transform: none;
-}
-html[lang='ar'] .st3-card b {
-  font-size: clamp(24px, 2.8vw, 44px);
-}
-html[lang='ar'] .st3-item {
-  font-size: 14px;
-}
-html[lang='ar'] .st3-cat-t {
-  font-size: 12px;
-}
-html[lang='ar'] .st3-hint {
-  font-size: 12px;
 }
 
 /* ── PRODUCTS: the grid of pieces ─────────────────────────────────────────── */
@@ -2958,104 +2729,51 @@ html[lang='ar'] .st3-hint {
   .pd-figure {
     margin-left: var(--pad);
   }
-  /* a phone: the room becomes a dim backdrop and the work hangs in a column */
-  .studio {
-    overflow: visible;
+  .works-choose {
+    display: block;
     padding: 130px var(--pad) 60px;
   }
-  .st-stage {
-    position: static;
-    width: auto;
-    aspect-ratio: auto;
-    transform: none;
+  /* no pointer to hover with: every category is written, with its album under it */
+  .wc-zone {
+    display: block;
   }
-  .st-room,
-  .st-spot,
-  .st-dark {
-    position: fixed;
-    opacity: 0.45;
-  }
-  .st-dark {
+  .wc-words {
     display: none;
   }
-  .st-wall,
-  .st-group,
-  .st-items {
-    position: static;
-    pointer-events: auto;
-  }
-  .st-group {
-    margin-bottom: clamp(32px, 7vh, 56px);
-  }
-  .st-cat {
-    position: static;
-    display: block;
-    margin-bottom: 18px;
-    font-size: 13px;
-  }
-  .st-items {
-    display: grid;
-    gap: 34px;
-  }
-  .st-item,
-  .st-item.is-piece {
-    position: relative;
-    left: auto !important;
-    top: auto !important;
-    width: auto !important;
-    height: auto !important;
-    aspect-ratio: 16 / 10;
-    padding: 6px;
-    background: var(--st-mat);
-    border: 1px solid var(--st-line-strong);
-  }
-  .st-item.is-piece::after {
-    display: none;
-  }
-  .st-item .frame-img,
-  .st-item .frame-ph {
-    filter: grayscale(1) brightness(0.9);
-  }
-  .st-title,
-  .st-item.is-piece .st-title {
-    position: static;
-    display: block;
-    margin-top: 12px;
-    font-size: 11px;
-  }
-  .st-item {
-    aspect-ratio: auto;
-  }
-  .st-item .frame-img,
-  .st-item .frame-ph {
-    aspect-ratio: 16 / 10;
+  .wc-albums {
     height: auto;
   }
-  .st3-index {
-    top: auto;
+  .wc-album,
+  .wc-album.is-active,
+  html[lang='ar'] .wc-album {
+    position: static;
+    height: auto;
+    opacity: 1;
+    visibility: visible;
     transform: none;
-    left: var(--pad);
-    right: var(--pad);
-    bottom: 86px;
-    grid-auto-flow: column;
-    justify-content: space-between;
-    align-items: start;
-    gap: 1.6em;
+    margin-bottom: clamp(36px, 7vh, 64px);
   }
-  .st3-cat,
-  .st3-index {
-    text-align: left;
-    justify-items: start;
+  .wc-album-title {
+    display: block;
+    margin-bottom: 0.5em;
+    font-size: clamp(20px, 6vw, 28px);
+    line-height: 1.2;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    text-decoration: none;
   }
-  .st3-card {
-    bottom: 236px;
+  /* on a phone each album is a row to swipe along, at the pictures' own proportions */
+  .wc-tiles {
+    height: clamp(190px, 52vw, 300px);
+    margin-right: calc(-1 * var(--pad));
+    padding-right: var(--pad);
+    touch-action: pan-x pan-y;
   }
-  .st3-hint {
-    white-space: normal;
-    text-align: left;
-    padding: 0 var(--pad);
-    top: 136px;
-    font-size: 9.5px;
+  html[lang='ar'] .wc-tiles {
+    margin-right: 0;
+    padding-right: 0;
+    margin-left: calc(-1 * var(--pad));
+    padding-left: var(--pad);
   }
   .pr-head,
   .pr-grid,
