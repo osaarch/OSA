@@ -557,53 +557,82 @@ function halo() {
   return q
 }
 
-// The great flag. It lies over the heads of a whole block, from the back of the third tier to the front of the
-// first, so it follows the slope of the stands; hands under it keep it moving.
-function tifo(bowl, map, th, half) {
+// The great flag. It lies over the heads of the whole long stand, from the back of the top tier to the front
+// rows, so it follows the slope of the stands; hands under it keep it moving.
+// from the front rows to the back of the top tier, 176 m across: the whole long stand. The words keep their own
+// proportion (as on a flag 132 m wide); only the three stripes run on to the ends of the cloth.
+const FLAG = { y0: 3, y1: 65, wide: 88, words: 66 }
+function tifo(bowl, map, th) {
   const rows = []
-  for (let y = 8; y <= 46; y += 2) {
-    const ring = rowEdge(bowl, y - 0.9, y + 0.9, 360)
-    rows.push([y, ring && ring.map((p) => Math.hypot(p[0], p[1]))])
+  for (let y = 2; y <= 66; y += 2) {
+    const ring = rowEdge(bowl, y - 1.1, y + 1.1, 360)
+    if (ring) rows.push([y, ring.map((p) => Math.hypot(p[0], p[1]))])
+  }
+  const ringAt = (q, a) => {
+    const f = ((((a + Math.PI) / (Math.PI * 2)) * 360 - 0.5) % 360 + 360) % 360
+    const i = Math.floor(f)
+    return q[i] + (q[(i + 1) % 360] - q[i]) * (f - i)
   }
   const radius = (y, a) => {
-    const k = Math.max(0, Math.min(rows.length - 1.001, (y - 8) / 2))
-    const i = Math.floor(k)
-    const at = (q) => q && q[1] && q[1][((Math.floor(((a + Math.PI) / (Math.PI * 2)) * 360) % 360) + 360) % 360]
-    const p = at(rows[i])
-    const q = at(rows[i + 1])
-    return p && q ? p + (q - p) * (k - i) : p || q || 90
+    let i = 0
+    while (i < rows.length - 2 && rows[i + 1][0] < y) i++
+    const k = Math.max(0, Math.min(1, (y - rows[i][0]) / (rows[i + 1][0] - rows[i][0])))
+    return ringAt(rows[i][1], a) * (1 - k) + ringAt(rows[i + 1][1], a) * k
   }
-  const NX = 72
-  const NY = 40
-  const h = []
+  const NX = 150
+  const NY = 70
+  const W1 = NX + 1
+  // how far out the stand is at every point of the cloth, measured square to the halfway line, so the flag
+  // stays a true rectangle while it follows the curve of the rows
+  const raw = new Float32Array(W1 * (NY + 1))
   for (let j = 0; j <= NY; j++) {
-    const y = 46 - (38 * j) / NY
-    // the cloth is pulled taut between the tiers: the mean of the slope, never behind the front of a row
-    let r = 0
-    for (let q = -3; q <= 3; q++) r += radius(y, th + q * 0.09) / 7
-    h.push([y, r])
+    const y = FLAG.y1 - ((FLAG.y1 - FLAG.y0) * j) / NY
+    for (let i = 0; i <= NX; i++) {
+      const x = ((i / NX) * 2 - 1) * FLAG.wide
+      let d = 90
+      for (let q = 0; q < 14; q++) {
+        const r = radius(y, th + Math.atan2(x, d))
+        d += (Math.sqrt(Math.max(400, r * r - x * x)) - d) * 0.7
+      }
+      raw[j * W1 + i] = d
+    }
   }
-  for (let pass = 0; pass < 5; pass++) for (let j = 1; j < NY; j++) h[j] = [h[j][0], (h[j - 1][1] + h[j][1] * 2 + h[j + 1][1]) / 4]
+  const smooth = (src, n) => {
+    let a = src
+    for (let pass = 0; pass < n; pass++) {
+      const b = a.slice()
+      for (let j = 0; j <= NY; j++)
+        for (let i = 0; i <= NX; i++) {
+          const at = (q, w) => a[Math.max(0, Math.min(NY, q)) * W1 + Math.max(0, Math.min(NX, w))]
+          b[j * W1 + i] = (at(j, i) * 4 + at(j - 1, i) * 2 + at(j + 1, i) * 2 + at(j, i - 1) + at(j, i + 1)) / 10
+        }
+      a = b
+    }
+    return a
+  }
+  // drawn taut between the tiers, but never behind the front of a row
+  const taut = smooth(raw, 16)
+  const cloth = smooth(taut.map((d, k) => Math.min(d, raw[k])), 4)
   const g = new PlaneGeometry(1, 1, NX, NY)
   const p = g.attributes.position
-  const wide = Math.sin(half) * h[NY >> 1][1]
+  const uv = g.attributes.uv
   const ca = Math.cos(th)
   const sa = Math.sin(th)
   for (let j = 0; j <= NY; j++)
     for (let i = 0; i <= NX; i++) {
-      const s = (i / NX) * 2 - 1
-      const [y, r] = h[j]
-      const x = s * wide
-      const d = r - 2.4 - (r - Math.sqrt(Math.max(0, r * r - x * x))) * 0.35 // a little of the curve of the stand
+      const x = ((i / NX) * 2 - 1) * FLAG.wide
+      uv.setX(j * W1 + i, Math.max(0.004, Math.min(0.996, 0.5 + (x / FLAG.words) * 0.5)))
+      const y = FLAG.y1 - ((FLAG.y1 - FLAG.y0) * j) / NY
+      const d = cloth[j * W1 + i] - 2.4
       // seen from the pitch the hoist is on the left
-      p.setXYZ(j * (NX + 1) + i, ca * d - sa * x, y + 3.4, sa * d + ca * x)
+      p.setXYZ(j * W1 + i, ca * d - sa * x, y + 3.2, sa * d + ca * x)
     }
   g.computeVertexNormals()
   const m = new Mesh(g, new ShaderMaterial({
     side: DoubleSide,
     uniforms: uniforms({ uMap: { value: map } }),
-    vertexShader: `${LIGHT} varying vec2 vUv; varying float vD; varying float vS; void main(){ vUv = uv; vec3 p = position; float a = uv.x * 21.0 - uTime * 1.5 + sin(uv.y * 9.0 + uTime * 0.7) * 1.2; float b = uv.y * 17.0 + uTime * 1.1 + uv.x * 5.0; p.y += (sin(a) * 0.34 + sin(b) * 0.26); vS = 0.93 + 0.10 * cos(a) + 0.07 * cos(b); vec4 mv = modelViewMatrix * vec4(p, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `${LIGHT} uniform sampler2D uMap; varying vec2 vUv; varying float vD; varying float vS; void main(){ vec3 c = max(texture2D(uMap, vUv).rgb, vec3(0.012)) * vS; gl_FragColor = vec4(haze(c * (uAmb + uKey * 0.6 + vec3(1.0, 0.97, 0.92) * uFlood * 0.86), vD), 1.0); ${TAIL} }`,
+    vertexShader: `${LIGHT} varying vec2 vUv; varying float vD; varying float vS; void main(){ vUv = uv; vec3 p = position; float a = (position.x - position.z * 0.27) * 0.23 - uTime * 1.5 + sin(uv.y * 9.0 + uTime * 0.7) * 1.2; float b = uv.y * 24.0 + uTime * 1.1 + uv.x * 5.0; p.y += (sin(a) * 0.5 + sin(b) * 0.4); vS = 0.93 + 0.10 * cos(a) + 0.07 * cos(b); vec4 mv = modelViewMatrix * vec4(p, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `${LIGHT} uniform sampler2D uMap; varying vec2 vUv; varying float vD; varying float vS; void main(){ vec3 c = max(texture2D(uMap, vUv).rgb, vec3(0.012)) * vS; gl_FragColor = vec4(haze(c * (uAmb + uKey * 0.6 + vec3(1.0, 0.97, 0.92) * uFlood * 0.74), vD), 1.0); ${TAIL} }`,
   }))
   m.frustumCulled = false
   m.visible = true
@@ -656,10 +685,10 @@ export default function Life({ model, onReady }) {
       const slab = (y) => (y > 15.7 && y < 18.8) || (y > 31.5 && y < 34.7) || (y > 40.9 && y < 44.1) || (y > 55.6 && y < 56.7)
       // the great flag: one cloth drawn over the middle of the long stand, square to the halfway line
       const TH = 1.306 // the middle of the long stand, square to the halfway line
-      const HALF = 0.40
       const under = (x, y, z) => {
-        const d = Math.atan2(z, x) - TH
-        return Math.abs(d) < HALF - 0.008 && y > 8.5 && y < 46.5
+        const out = x * Math.cos(TH) + z * Math.sin(TH)
+        const along = z * Math.cos(TH) - x * Math.sin(TH)
+        return out > 0 && Math.abs(along) < FLAG.wide - 0.6 && y > FLAG.y0 + 0.5 && y < FLAG.y1 + 0.5
       }
       const r0 = rng(5)
       const seats = scatter(by.bowl, { density: COARSE ? 0.55 : 1.25, gap: COARSE ? 0.85 : 0.62, seed: 3, accept: (x, y, z) => y > 0.9 && !under(x, y, z) && (!slab(y) || r0() < 0.16) })
@@ -717,7 +746,7 @@ export default function Life({ model, onReady }) {
       }
       g.add(peopleMesh(atlas, staff, (x, y, z, q, c) => void c.set(q() < 0.35 ? '#e8b51c' : DARKS[Math.floor(q() * 2)]), { seed: 19 }))
 
-      g.add(tifo(by.bowl, flag, TH, HALF))
+      g.add(tifo(by.bowl, flag, TH))
       // flags
       const r = rng(21)
       const list = []
