@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import {
@@ -6,6 +6,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   CircleGeometry,
+  HalfFloatType,
   Color,
   Mesh,
   NeutralToneMapping,
@@ -14,14 +15,21 @@ import {
   ShaderMaterial,
   Shape,
   ShapeGeometry,
+  Vector2,
   Vector3,
+  WebGLRenderTarget,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import '../tonemap'
 import Sky from '../Sky'
 import Grains from '../Grains'
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import Foliage from './Foliage'
+import Life from './Life'
 import { createMaterials, SU } from './materials'
 import { createGrade, gradeAt, sunAzimuth } from './grade'
 import { dark, setRainZone, stepNight, themeBusy } from '../../night'
@@ -39,6 +47,7 @@ const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 const UP = new Vector3(0, 1, 0)
 const GRAIN_DARK_LIGHT = new Color('#d29c66') // in the dark theme the specks are earth-amber
 const DARK_AMBER = new Color('#f09a42')
+const HALO_AMBER = new Color('#ffb46a')
 
 // ── the pitch ────────────────────────────────────────────────────────────────
 // The Rhino model leaves the floor of the bowl open. The pitch is a flat shape cut to the outline of
@@ -83,7 +92,7 @@ function makePitch(bowlGeo, material) {
 // ── the model ────────────────────────────────────────────────────────────────
 // Built from the project's own Rhino file (STADUAM.3dm): the stadium, its roof planes,
 // the bowl, the glazing, the lettering and the site (ground, planting, river, paths).
-function StadiumModel({ mats, onGround, onTint }) {
+function StadiumModel({ mats, onGround, onTint, onModel, lifeReady }) {
   const { gl, camera, scene } = useThree()
   const [group, setGroup] = useState(null)
 
@@ -153,9 +162,12 @@ function StadiumModel({ mats, onGround, onTint }) {
         }
         setGroup(g)
         onGround(grassGeo)
+        onModel(g)
+        // the people, the flags and the teams are placed while the loader is still up
+        for (let i = 0; i < 100 && !lifeReady.current; i++) await new Promise((r) => setTimeout(r, 50))
         await new Promise((r) => setTimeout(r, 60))
         try {
-          await gl.compileAsync(g, camera, scene)
+          await gl.compileAsync(scene, camera)
         } catch (e) {
           /* first frame will compile instead */
         }
@@ -182,7 +194,7 @@ function StadiumModel({ mats, onGround, onTint }) {
     return () => {
       dead = true
     }
-  }, [mats, gl, camera, scene, onGround, onTint])
+  }, [mats, gl, camera, scene, onGround, onTint, onModel, lifeReady])
 
   return group ? <primitive object={group} /> : null
 }
@@ -221,12 +233,12 @@ void main(){
   gl_Position = projectionMatrix * mv;
 }`
 const dustFrag = /* glsl */ `
-uniform vec3 uColor; uniform float uOpacity;
+uniform vec3 uColor; uniform float uOpacity; uniform float uLinear;
 varying float vAlpha;
 void main(){
   float d = length(gl_PointCoord - 0.5);
   float a = smoothstep(0.5, 0.0, d); a *= a;
-  gl_FragColor = vec4(uColor, a * vAlpha * uOpacity);
+  gl_FragColor = vec4(pow(uColor, vec3(1.0 + 1.2 * uLinear)), a * vAlpha * uOpacity);
 }`
 function StadiumDust({ materialRef, count = 2600 }) {
   const geometry = useMemo(() => {
@@ -258,6 +270,7 @@ function StadiumDust({ materialRef, count = 2600 }) {
           uCam: { value: new Vector3() },
           uColor: { value: new Color('#ffe0b0') },
           uOpacity: { value: 0.3 },
+          uLinear: { value: 0 },
         },
         vertexShader: dustVert,
         fragmentShader: dustFrag,
@@ -332,6 +345,20 @@ function Rig({ grade, refs }) {
   useEffect(() => {
     stadiumWorld.forceFrames = 4
   }, [size.width, size.height])
+
+  // light that spills: the lamps, the glazing and the bowl bloom a little. Left out on phones and as soon as
+  // a weaker GPU has had to lower the resolution.
+  const post = useMemo(() => {
+    if (IS_COARSE || (typeof location !== 'undefined' && /[?&]nobloom\b/.test(location.search))) return null
+    const rt = new WebGLRenderTarget(2, 2, { type: HalfFloatType, samples: 4 })
+    const c = new EffectComposer(gl, rt)
+    c.addPass(new RenderPass(scene, camera))
+    const bloom = new UnrealBloomPass(new Vector2(256, 256), 0.32, 0.55, 0.82)
+    c.addPass(bloom)
+    c.addPass(new OutputPass())
+    return { c, bloom, w: 0, h: 0, r: 0, on: true }
+  }, [gl, scene, camera])
+  useEffect(() => () => post && post.c.dispose(), [post])
 
   useFrame(({ clock }, dtRaw) => {
     if (!stadiumWorld.active || !stadiumLoad.get().ready) return
@@ -450,11 +477,26 @@ function Rig({ grade, refs }) {
     sm.uSunCol.value.copy(grade.sunColor)
     sm.uSunDir.value.copy(v.sun)
     sm.uGlow.value = grade.glow
+    sm.uTime.value = t
+    sm.uClouds.value = (1 - grade.night) * (1 - grade.black)
+    sm.uStars.value = grade.night * (1 - nm) * (1 - grade.black)
 
     SU.uTime.value = t
     SU.uNight.value = grade.redLight
     SU.uCrowd.value = grade.crowd
     SU.uBlack.value = grade.black
+    SU.uFlood.value = grade.flood
+    SU.uAmb.value.copy(grade.hemiSky).multiplyScalar(grade.hemiIntensity * 0.34)
+    SU.uKey.value.copy(grade.sunColor).multiplyScalar(grade.sunIntensity * 0.24)
+    SU.uFogC.value.copy(grade.fog)
+    SU.uFogD.value = grade.fogDensity
+    SU.uHaloC.value.set('#ff8a6a').lerp(HALO_AMBER, dk)
+    if (SU.life) SU.life(t)
+    if (SU.lines) {
+      SU.lines.color.set('#ffc98a').multiplyScalar(1.6 * grade.flood)
+      SU.lines.opacity = grade.flood
+      SU.lines.visible = grade.flood > 0.02
+    }
     SU.uReach.value = 1 + 0.9 * smoothstep(0.78, 0.94, u) // the red wash on the ground widens as the camera draws back
     SU.uAmber.value = dk
     SU.uRed.value.set('#ff3326').lerp(DARK_AMBER, dk)
@@ -522,6 +564,7 @@ function Rig({ grade, refs }) {
     st.dprN++
     if (st.dprN > 90) {
       st.dprN = 0
+      if (st.dprAvg > 0.032 && st.dpr <= 1 && post) post.on = false
       if (st.dprAvg > 0.032 && st.dpr > 0.85) {
         st.dpr = Math.max(0.85, st.dpr - 0.25)
         setDpr(st.dpr)
@@ -533,7 +576,18 @@ function Rig({ grade, refs }) {
 
     if (stadiumWorld.forceFrames > 0) stadiumWorld.forceFrames--
     const r0 = STILL ? performance.now() : 0
-    gl.render(scene, camera)
+    const lin = post && post.on ? 1 : 0
+    dm.uLinear.value = lin
+    if (lin) {
+      const r = gl.getPixelRatio()
+      if (post.w !== w || post.h !== h || post.r !== r) {
+        Object.assign(post, { w, h, r })
+        post.c.setPixelRatio(r)
+        post.c.setSize(w, h)
+      }
+      post.bloom.strength = 0.1 + 0.3 * grade.night
+      post.c.render(dt)
+    } else gl.render(scene, camera)
     if (STILL && window.__stadium) window.__stadium.frameMs = performance.now() - r0
   }, 1)
 
@@ -556,6 +610,12 @@ export default function StadiumScene() {
   const mats = useMemo(() => createMaterials(), [])
   const [grassGeo, setGrassGeo] = useState(null)
   const [farTint, setFarTint] = useState(null)
+  const [model, setModel] = useState(null)
+  const lifeReady = useRef(false)
+  const onLife = useCallback(() => {
+    lifeReady.current = true
+    stadiumWorld.forceFrames = 4
+  }, [])
   const start = useMemo(() => {
     const p = {}
     samplePath(0, p)
@@ -576,7 +636,7 @@ export default function StadiumScene() {
         gl.shadowMap.type = PCFSoftShadowMap
         scene.background = null
         if (typeof window !== 'undefined' && /[?&]debug\b/.test(window.location.search))
-          window.__stadium = { gl, scene, THREE, sj, samplePath, ORBIT_START, world: stadiumWorld, load: stadiumLoad }
+          window.__stadium = { SU, gl, scene, THREE, sj, samplePath, ORBIT_START, world: stadiumWorld, load: stadiumLoad }
       }}
     >
       <fogExp2 ref={refs.fogRef} attach="fog" args={['#e9d2a8', 0.0004]} />
@@ -584,7 +644,8 @@ export default function StadiumScene() {
       <Lights sunRef={refs.sunRef} hemiRef={refs.hemiRef} fillRef={refs.fillRef} />
       <FarGround material={mats.ground} tint={farTint} />
       <StadiumDust materialRef={refs.dustMat} />
-      <StadiumModel mats={mats} onGround={setGrassGeo} onTint={setFarTint} />
+      <StadiumModel mats={mats} onGround={setGrassGeo} onTint={setFarTint} onModel={setModel} lifeReady={lifeReady} />
+      <Life model={model} onReady={onLife} />
       <Foliage groundGeometry={grassGeo} />
       <Grains meshRef={refs.grainMesh} materialRef={refs.grainMat} />
       <Rig grade={grade} refs={refs} />

@@ -44,21 +44,69 @@ export function loadEarth(anisotropy = 8) {
 
 // The "last light" line that climbs the tower at dusk (see grade.js): everything below the
 // terminator height goes dark.
+
+// Baked brick that has stood for eleven centuries: broad changes of tone from one firing to the next, rain
+// streaks under every ledge, a paler, wind-scoured top and salt-damp at the foot. And, after dark, the lamps:
+// a ring of them on the ground throws light up the walls, strong at the foot and gone near the top.
+export const LAMPS = /* glsl */ `
+uniform float uLamp; uniform vec3 uLampC;
+vec3 lampLight(vec3 p, vec3 n){
+  vec2 out2 = normalize(p.xz + 1e-4);
+  float ang = atan(p.z, p.x);
+  float rr = length(p.xz);
+  // the ring round the minaret, twelve lamps, 36 m out
+  float cell = 6.2831853 / 12.0;
+  vec3 s = vec3(0.0);
+  for (int i = -1; i <= 1; i++) {
+    float a = (floor(ang / cell) + 0.5 + float(i)) * cell;
+    vec3 l = vec3(cos(a) * 36.0, 0.6, sin(a) * 36.0) - p;
+    float d2 = dot(l, l);
+    float ndl = max(dot(n, l) / sqrt(d2), 0.0);
+    s += uLampC * ndl * 1050.0 / (d2 + 120.0) * exp(-max(p.y, 0.0) / 30.0);
+  }
+  // a second, softer light from the top gallery
+  s += uLampC * exp(-(p.y - 50.0) * (p.y - 50.0) / 25.0) * 0.55 * step(rr, 9.0);
+  // the wall of the mosque: a small lamp at the foot of every bay
+  float zi = clamp(p.z, -288.0, -48.0);
+  float ed = min(abs(p.z + 48.0), min(abs(p.z + 288.0), abs(abs(p.x) - 78.0)));
+  float inZ = step(-292.0, p.z) * step(p.z, -44.0) * step(abs(p.x), 82.0);
+  float along = abs(n.x) > abs(n.z) ? p.z + 48.0 : p.x;
+  float b = abs(fract(along / 15.8) - 0.5) * 15.8;
+  s += uLampC * inZ * smoothstep(5.0, 1.0, ed) * (1.0 - abs(n.y)) * exp(-max(p.y, 0.0) / 3.6) * exp(-b * b / (7.0 + max(p.y, 0.0) * 5.0)) * 0.9;
+  return s * uLamp;
+}
+// what the same lamps leave on the ground: a soft pool, a little brighter by each lamp
+vec3 lampPool(vec3 p){
+  float r = length(p.xz); float d = r - 30.0;
+  float a = abs(fract(atan(p.z, p.x) / 6.2831853 * 12.0) - 0.5) * 2.0;
+  float pool = exp(-d * d / (d < 0.0 ? 900.0 : 1500.0)) * (0.30 + 0.22 * exp(-d * d / 60.0) * (1.0 - smoothstep(0.0, 0.55, a)));
+  float hz = max(abs(p.x) - 78.0, max(p.z + 48.0, -288.0 - p.z));
+  pool += 0.12 * exp(-abs(hz) / 5.0) * step(p.z, -40.0);
+  return uLampC * uLamp * pool;
+}`
+const AGE = /* glsl */ `
+float ah(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float an(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(ah(i), ah(i + vec2(1.0, 0.0)), f.x), mix(ah(i + vec2(0.0, 1.0)), ah(i + vec2(1.0, 1.0)), f.x), f.y); }
+float af(vec2 p){ return an(p) * 0.5 + an(p * 2.1 + 7.0) * 0.3 + an(p * 4.3 + 3.0) * 0.2; }
+`
 export function applyDusk(mat, soft) {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uDuskMix = duskUniforms.uDuskMix
     shader.uniforms.uTermY = duskUniforms.uTermY
     shader.uniforms.uTermSoft = duskUniforms.uTermSoft
+    shader.uniforms.uLamp = duskUniforms.uLamp
+    shader.uniforms.uLampC = duskUniforms.uLampC
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying float vWY;')
+      .replace('#include <common>', '#include <common>\nvarying float vWY;\nvarying vec3 vWP;')
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nvWY = (modelMatrix * vec4(transformed, 1.0)).y;',
+        '#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWY = vWP.y;',
       )
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nvarying float vWY;\nuniform float uDuskMix;\nuniform float uTermY;\nuniform float uTermSoft;',
+        '#include <common>\nvarying float vWY;\nuniform float uDuskMix;\nuniform float uTermY;\nuniform float uTermSoft;\nvarying vec3 vWP;\n' + LAMPS + AGE,
       )
       .replace(
         '#include <color_fragment>',
@@ -66,15 +114,34 @@ export function applyDusk(mat, soft) {
         '#include <color_fragment>\n' +
           (soft
             ? `diffuseColor.rgb = mix(vec3(${soft.mean.map((v) => v.toFixed(3)).join(',')}), diffuseColor.rgb, ${soft.k.toFixed(3)});\n`
-            : ''),
+            : '') +
+          `{
+            float wa = atan(vWP.z, vWP.x);
+            float wr = length(vWP.xz);
+            float arc = wr < 45.0 ? wa * max(wr, 4.0) : vWP.x + vWP.z;
+            float broad = af(vec2(arc * 0.11, vWP.y * 0.16));
+            float patchy = af(vec2(arc * 0.5 + 9.0, vWP.y * 0.62));
+            float streak = af(vec2(arc * 1.3, vWP.y * 0.07 + 2.0));
+            vec3 age = mix(vec3(0.80, 0.76, 0.72), vec3(1.16, 1.12, 1.05), broad);
+            age *= 0.88 + 0.26 * patchy;
+            age *= 1.0 - 0.26 * smoothstep(0.52, 0.8, streak);
+            age *= mix(vec3(0.78, 0.74, 0.70), vec3(1.0), smoothstep(0.0, 1.6 + 1.2 * patchy, vWP.y));
+            age = mix(age, age * vec3(1.10, 1.08, 1.04), smoothstep(24.0, 50.0, vWP.y));
+            diffuseColor.rgb *= age;
+          }\n`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+         totalEmissiveRadiance += diffuseColor.rgb * lampLight(vWP, inverseTransformDirection(normal, viewMatrix));`,
       )
       .replace(
         '#include <opaque_fragment>',
         `float duskLit = smoothstep(uTermY - uTermSoft * 0.35, uTermY + uTermSoft, vWY);
-         outgoingLight *= mix(1.0, max(duskLit, 0.015), uDuskMix);
+         outgoingLight *= mix(1.0, max(duskLit, 0.13), uDuskMix);
          #include <opaque_fragment>`,
       )
   }
-  mat.customProgramCacheKey = () => 'malwiya-dusk-3' + (soft ? soft.k : '')
+  mat.customProgramCacheKey = () => 'malwiya-dusk-4' + (soft ? soft.k : '')
   return mat
 }

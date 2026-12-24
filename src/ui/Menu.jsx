@@ -4,6 +4,7 @@ import Damma from './Damma'
 const ITEMS = [
   { word: 'OSA', path: '/osa', view: 'osa', n: '01', start: 0 },
   { word: 'WORKS', path: '/works', view: 'works', n: '02', start: 3 },
+  { word: 'COURSES', path: '/courses', view: 'courses', n: '03', start: 2 },
 ]
 
 // The OSA / WORKS wordmark is one persistent element. On the home screen its

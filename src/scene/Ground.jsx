@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import { MeshStandardMaterial, PlaneGeometry } from 'three'
 import { smoothstep } from '../journey'
+import { LAMPS } from './earth'
+import { duskUniforms } from './world'
 
 // ── CPU side: slow, far-away dunes (flat near the monument so nothing ever clips) ──
 function hash(x, y) {
@@ -63,6 +65,8 @@ export function createGroundMaterial() {
   const mat = new MeshStandardMaterial({ color: '#cdb48a', roughness: 1, metalness: 0 })
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uSpec = groundUniforms.uSpec
+    shader.uniforms.uLamp = duskUniforms.uLamp
+    shader.uniforms.uLampC = duskUniforms.uLampC
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
       .replace(
@@ -70,7 +74,7 @@ export function createGroundMaterial() {
         '#include <begin_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
       )
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\nuniform float uSpec;\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;\nuniform float uSpec;\n${NOISE}\n${LAMPS}`)
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -81,7 +85,21 @@ export function createGroundMaterial() {
          vec3 sandTone = mix(vec3(0.88, 0.83, 0.74), vec3(1.05, 0.99, 0.89), toneLo);
          sandTone *= 0.92 + 0.14 * toneMid;
          sandTone *= 1.0 + (toneHi - 0.5) * 0.16 * (1.0 - smoothstep(50.0, 350.0, camD));
+         // trodden, stony earth round the monument and inside the mosque, and the beaten way between them
+         float stony = 1.0 - smoothstep(26.0, 150.0, length(vWPos.xz) * (0.75 + 0.5 * toneMid));
+         float court = step(abs(vWPos.x), 77.0) * step(vWPos.z, -49.0) * step(-287.0, vWPos.z);
+         float way = (1.0 - smoothstep(2.2, 4.2, abs(vWPos.x + (toneMid - 0.5) * 2.5))) * step(vWPos.z, -18.0) * step(-52.0, vWPos.z);
+         float bare = clamp(max(stony * 0.8, court * 0.7) , 0.0, 1.0);
+         float grit = vn(vWPos.xz * 5.5) * vn(vWPos.xz * 2.3 + 8.0);
+         sandTone *= mix(vec3(1.0), vec3(0.84, 0.79, 0.73) * (0.82 + 0.5 * toneMid), bare);
+         sandTone *= 1.0 - 0.34 * smoothstep(0.42, 0.72, grit) * (0.3 + 0.7 * bare) * (1.0 - smoothstep(60.0, 260.0, camD));
+         sandTone = mix(sandTone, vec3(1.10, 1.04, 0.95), way * 0.7);
          diffuseColor.rgb *= sandTone;`,
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+         totalEmissiveRadiance += vec3(0.42, 0.33, 0.22) * sandTone * lampPool(vWPos) * 2.2;`,
       )
       .replace(
         '#include <normal_fragment_maps>',
@@ -98,7 +116,7 @@ export function createGroundMaterial() {
       )
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= uSpec;\nreflectedLight.indirectSpecular *= uSpec;')
   }
-  mat.customProgramCacheKey = () => 'sand-ground-2'
+  mat.customProgramCacheKey = () => 'sand-ground-3'
   return mat
 }
 

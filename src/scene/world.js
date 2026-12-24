@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { Color } from 'three'
 
 // Uniforms shared by every material on the monument. They are driven by the colour
 // script (grade.js) so the "last light" line can climb the tower as night falls.
@@ -6,6 +7,9 @@ export const duskUniforms = {
   uDuskMix: { value: 0 },
   uTermY: { value: -20 },
   uTermSoft: { value: 9 },
+  uTime: { value: 0 },
+  uLamp: { value: 0 }, // 0 … 1 the lamps on the ground round the monument (the dark and night themes)
+  uLampC: { value: new Color('#ffcb98') },
 }
 
 // Tiny observable for model-loading progress (drives the loading overlay).

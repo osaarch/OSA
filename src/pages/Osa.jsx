@@ -99,6 +99,16 @@ export default function Osa({ go }) {
             >
               {ui.viewWorks} <Arrow />
             </a>
+            <a
+              href={href('/courses')}
+              onClick={(e) => {
+                e.preventDefault()
+                go('/courses')
+              }}
+              className="link-arrow"
+            >
+              {ui.viewCourses} <Arrow />
+            </a>
           </Reveal>
           <p className="site-foot">{ui.rights}</p>
         </div>

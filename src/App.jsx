@@ -17,6 +17,7 @@ import { setRainZone } from './night'
 import { findProduct, findProject } from './content'
 import Osa from './pages/Osa'
 import Works from './pages/Works'
+import Courses from './pages/Courses'
 import Stage from './pages/Stage'
 import Products from './pages/Products'
 import Product from './pages/Product'
@@ -218,6 +219,7 @@ export default function App() {
       <div className={`pages${leaving ? ' is-leaving' : ''}${entering ? ' entering' : ''}`}>
         {route.name === 'osa' && <Osa key="osa" go={go} />}
         {route.name === 'works' && <Works key="works" go={go} />}
+        {route.name === 'courses' && <Courses key="courses" which={route.course} go={go} />}
         {route.name === 'category' && catKind === 'project' && <Stage key={route.cat} cat={route.cat} go={go} />}
         {route.name === 'category' && catKind === 'piece' && <Products key={route.cat} cat={route.cat} go={go} />}
         {route.name === 'category' && !catKind && <Works key="works" go={go} />}

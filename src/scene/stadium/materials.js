@@ -21,11 +21,20 @@ export const SU = {
   uRed: { value: new Color('#ff3326') },
   uSkyH: { value: new Color('#f0d2a0') },
   uSkyZ: { value: new Color('#cfae86') },
+  uFlood: { value: 0 }, // 0 … 1 the match lights inside the bowl
+  // for the crowd, the flags and the teams (Life.jsx), which carry their own small shaders
+  uAmb: { value: new Color('#888888') },
+  uKey: { value: new Color('#888888') },
+  uFogC: { value: new Color('#000000') },
+  uFogD: { value: 0 },
+  uHaloC: { value: new Color('#ffd9a8') },
+  life: null, // moves the players
+  lines: null, // the light lines under the roof
 }
 
 const NOISE = /* glsl */ `
 varying vec3 vWP;
-uniform float uTime; uniform float uNight; uniform float uCrowd; uniform float uBlack; uniform float uDark; uniform float uAmber; uniform float uReach;
+uniform float uTime; uniform float uNight; uniform float uCrowd; uniform float uBlack; uniform float uDark; uniform float uAmber; uniform float uReach; uniform float uFlood;
 uniform vec3 uRed; uniform vec3 uSkyH; uniform vec3 uSkyZ;
 
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -70,7 +79,8 @@ vec3 layerTint(vec3 c, float lumAmt, float hueAmt){
 `
 
 // `keep` (0…1) is how much of a surface's own glow survives the dark theme (the glazing keeps all of it).
-function patch(mat, { pars = '', body = '', emissive = '', keep = 0 }) {
+// `flood` is how strongly the match lights fall on it inside the two bowls (0 = not at all).
+function patch(mat, { pars = '', body = '', emissive = '', keep = 0, flood = 0, skyward = 1 }) {
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, SU)
     shader.vertexShader = shader.vertexShader
@@ -88,6 +98,23 @@ function patch(mat, { pars = '', body = '', emissive = '', keep = 0 }) {
         {
         ${body}
         }
+        // the match lights: high all round the bowl, a little warm; the undersides of the roof take the light
+        // that comes back up from the stands
+        vec3 fl = vec3(0.0);
+        ${
+          flood
+            ? `{
+          float in1 = 1.0 - smoothstep(158.0, 172.0, length(vWP.xz * vec2(1.0, 1.12)));
+          float in2 = 0.8 * (1.0 - smoothstep(84.0, 96.0, length(vWP.xz - vec2(-547.1, 23.7))));
+          vec2 hc = in1 > 0.0 ? -normalize(vWP.xz + 1e-3) : -normalize(vWP.xz - vec2(-547.1, 23.7) + 1e-3);
+          float face = 0.34 + 0.5 * max(nW.y, 0.0) + 0.34 * max(dot(nW.xz, hc), 0.0);
+          float under = max(-nW.y, 0.0);
+          face *= mix(1.0, ${skyward.toFixed(1)}, smoothstep(0.1, 0.4, nW.y)); // the tops of the roof stay in the dark
+          vec3 tone = mix(vec3(1.0, 0.97, 0.92) * face, vec3(1.0, 0.72, 0.44) * (0.30 + 0.25 * under), step(0.35, under));
+          fl = diffuseColor.rgb * tone * uFlood * max(in1, in2) * ${flood.toFixed(2)};
+        }`
+            : ''
+        }
         // the dark theme: every surface goes black, with a satin sheen so the forms still catch a thin
         // rim of cold light along their edges (and nothing glows red)
         diffuseColor.rgb *= 1.0 - 0.93 * uDark;
@@ -96,14 +123,14 @@ function patch(mat, { pars = '', body = '', emissive = '', keep = 0 }) {
         // the dark theme: black, but for a thin amber edge and a trace of amber on the upward faces,
         // so the black forms still read against the black sky
         float aOff = uAmber * (1.0 - ${keep.toFixed(2)});
-        diffuseColor.rgb *= 1.0 - 0.97 * aOff;
+        diffuseColor.rgb *= 1.0 - 0.86 * aOff;
         vec3 aRim = vec3(0.86, 0.53, 0.24) * (pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 4.0) * 0.05 + 0.002 * smoothstep(0.3, 0.9, nW.y)) * aOff;
         glow *= 1.0 - aOff;`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-        totalEmissiveRadiance += glow * (1.0 - uBlack) * (1.0 - uDark) + (dRim + aRim) * (1.0 - uBlack);${emissive}`,
+        totalEmissiveRadiance += fl * (1.0 - uBlack) + glow * (1.0 - uBlack) * (1.0 - uDark) + (dRim + aRim) * (1.0 - uBlack);${emissive}`,
       )
   }
   mat.customProgramCacheKey = () => 'stadium-' + mat.name
@@ -141,10 +168,13 @@ function clay() {
       roughnessFactor = 0.97;
 
       // night: the walls glow from within, the roofs stay dark
+      // (the lamps stand at the foot of the walls: the red climbs them and thins out toward the edge)
       float side = 1.0 - smoothstep(0.30, 0.72, nW.y);
-      float low = mix(1.0, 0.55, smoothstep(8.0, 95.0, vWP.y));
-      glow = uRed * uNight * side * low * (0.55 + 0.6 * fbm1(vWP.xz * 0.06 + vWP.y * 0.1)) * 1.35;
+      float low = 0.12 + 1.1 * exp(-max(vWP.y, 0.0) / 24.0);
+      glow = uRed * uNight * side * low * (0.5 + 0.6 * fbm1(vWP.xz * 0.05 + vWP.y * 0.06)) * 0.8 * (col * 1.6 + 0.12);
     `,
+    flood: 1.0,
+    skyward: 0,
   })
 }
 
@@ -160,41 +190,22 @@ function bowl(cx = 0, cz = 0, name = 'bowl') {
       float top = smoothstep(0.2, 0.7, nW.y);
       float rr = length(bp * vec2(1.0, 1.25));
       float rows = 0.5 + 0.5 * sin(rr * 3.4);
-      vec3 col = mix(vec3(0.22, 0.045, 0.04), vec3(0.34, 0.07, 0.055), rows * 0.6 + 0.2 * fbm1(bp * 0.4));
-
-      float rowW = 1.85, seatW = 1.55;
-      float rid = floor(rr / rowW); float rf = fract(rr / rowW) - 0.5;
-      float arc = atan(bp.y * 1.25, bp.x) * (rid + 0.5) * rowW;
-      float cid = floor(arc / seatW); float cf = fract(arc / seatW) - 0.5;
-      vec2 id = vec2(rid, cid);
-      vec2 pp = vec2(cf * seatW, rf * rowW + (h21(id + 3.1) - 0.5) * 0.18);
-      float dd = length(pp / vec2(0.5, 0.58));
-      float person = 1.0 - smoothstep(0.7, 1.0, dd);
-      float want = uCrowd * 0.94;
-      float present = step(h21(id), want);
-      float foot = fwidth(rr) / rowW;                     // rows per pixel
-      float aa = 1.0 - smoothstep(0.35, 0.85, foot);
-
-      float k = h21(id + 1.7) * 6.0;
-      vec3 cloth = vec3(0.72, 0.66, 0.55);                // bone
-      cloth = mix(cloth, vec3(0.58, 0.48, 0.36), step(1.0, k));  // sand
-      cloth = mix(cloth, vec3(0.50, 0.30, 0.24), step(2.0, k));  // faded brick
-      cloth = mix(cloth, vec3(0.27, 0.25, 0.24), step(3.0, k));  // charcoal
-      cloth = mix(cloth, vec3(0.36, 0.43, 0.42), step(4.0, k));  // dusty teal
-      cloth = mix(cloth, vec3(0.43, 0.41, 0.27), step(5.0, k));  // olive
-      cloth *= 0.82 + 0.3 * (1.0 - dd);
-
-      float pm = person * present * aa * top;
-      col = mix(col, cloth * 0.9, pm);
-      // too small to resolve: the average of a full stand
-      float cover = want * 0.34 * top * (1.0 - aa);
-      col = mix(col, vec3(0.43, 0.36, 0.29), cover * 0.85);
+      // concrete steps and rows of folded red seats; the people themselves are real figures (Life.jsx)
+      float n = fbm1(bp * 0.5 + vWP.y * 0.3);
+      vec3 conc = mix(vec3(0.22, 0.205, 0.19), vec3(0.34, 0.32, 0.295), n);
+      vec3 seat = mix(vec3(0.30, 0.025, 0.03), vec3(0.42, 0.04, 0.045), 0.5 * rows + 0.5 * n);
+      float slab = step(15.6, vWP.y) * step(vWP.y, 18.75) + step(31.6, vWP.y) * step(vWP.y, 34.7) + step(41.0, vWP.y) * step(vWP.y, 44.1);
+      vec3 col = mix(conc, seat, top * 0.85 * (1.0 - clamp(slab, 0.0, 1.0)));
+      // from far away a figure is less than a pixel: the full stand then has the mean colour of its crowd,
+      // broken up by a fine grain
+      float far = smoothstep(240.0, 900.0, camD) * uCrowd * top;
+      vec3 mean = mix(vec3(0.50, 0.10, 0.10), vec3(0.72, 0.66, 0.62), step(0.5, h21(floor(bp / 1.6))));
+      col = mix(col, mean, far * 0.8);
       diffuseColor.rgb = col;
       roughnessFactor = 0.9;
-      glow = uRed * uNight * (0.5 + 0.35 * rows) * 0.9 * (1.0 - 0.28 * cover)
-           + cloth * pm * (0.08 + 0.5 * uNight)
-           + vec3(0.43, 0.36, 0.29) * cover * 0.28 * uNight;
+      glow = uRed * uNight * 0.035 * (0.4 + 0.6 * rows);
     `,
+    flood: 1.05,
   })
 }
 
@@ -202,7 +213,7 @@ function bowl(cx = 0, cz = 0, name = 'bowl') {
 // Black glass with only a faint sheen of sky at grazing angles; once the red night comes it lights
 // up from within in one even colour (no panes, no mullions, no lines — just a soft drift of
 // brightness across the facade).
-const GLASS_LIT = 'vec3(0.40, 0.76, 1.0)' // sky-blue (tested against red: it reads as light, red melts into the walls)
+const GLASS_LIT = 'vec3(1.0, 0.66, 0.36)' // the warm rooms behind the glass, as in the project's own night render
 const GLASS_AMBER = 'vec3(0.95, 0.5, 0.17)' // the dark theme: the glazing lit in an earth-amber, the one colour besides black
 function glass() {
   return patch(base('glass', { roughness: 0.08, metalness: 0.3 }), {
@@ -223,7 +234,7 @@ function glass() {
       vec3 sky = mix(uSkyH, uSkyZ, 0.25 + 0.6 * clamp(vWP.y / 70.0, 0.0, 1.0));
       float lit = smoothstep(0.2, 0.95, uNight);
       glow = sky * (0.012 + 0.2 * fres) * (1.0 - 0.6 * lit)
-           + mix(${GLASS_LIT}, ${GLASS_AMBER}, uAmber) * lit * (0.62 + 0.62 * drift) * (0.9 + 0.1 * (1.0 - fres)) * (1.0 - 0.5 * uAmber);
+           + mix(${GLASS_LIT}, ${GLASS_AMBER}, uAmber) * lit * (0.30 + 0.62 * drift) * (0.62 + 0.5 * exp(-max(vWP.y, 0.0) / 30.0)) * (0.9 + 0.1 * (1.0 - fres)) * (1.0 - 0.5 * uAmber);
     `,
     keep: 1,
   })
@@ -251,13 +262,23 @@ function pitch(cx = -0.45, cz = 0.0, ax = 0.965, az = -0.2622, name = 'pitch') {
       vec2 q = vec2(dot(q0, AX), dot(q0, vec2(-AX.y, AX.x)));
       float n = fbm1(vWP.xz * 0.7); float n2 = fbm1(vWP.xz * 3.5);
       float band = step(0.5, fract(q.x / 15.0));
-      vec3 turf = mix(vec3(0.31, 0.38, 0.2), vec3(0.37, 0.44, 0.24), band) * (0.9 + 0.18 * n) * (0.95 + 0.1 * n2);
-      vec3 earth = mix(vec3(0.44, 0.35, 0.26), vec3(0.54, 0.44, 0.32), n) * (0.94 + 0.1 * n2);
+      vec3 turf = mix(vec3(0.075, 0.175, 0.045), vec3(0.108, 0.235, 0.060), band) * (0.86 + 0.24 * n) * (0.9 + 0.2 * n2);
+      float wear = exp(-pow(length((abs(q) - vec2(47.0, 0.0)) / vec2(5.0, 4.0)), 2.0)) + 0.5 * exp(-pow(length(q) / 5.0, 2.0));
+      turf = mix(turf, vec3(0.24, 0.24, 0.10), 0.35 * clamp(wear, 0.0, 1.0) * (0.5 + n));
+      vec3 earth = mix(vec3(0.20, 0.17, 0.145), vec3(0.27, 0.235, 0.20), n) * (0.94 + 0.1 * n2);
 
       vec2 dq = abs(q) - vec2(57.0, 39.0);
       float sdT = length(max(dq, 0.0)) + min(max(dq.x, dq.y), 0.0);
       float turfM = 1.0 - smoothstep(-0.8, 0.8, sdT);
-      vec3 col = mix(earth, turf, turfM);
+      // the running track: brick-red, eight lanes
+      vec2 dt = abs(q) - vec2(44.0, 26.0);
+      float sdR = length(max(dt, 0.0)) + min(max(dt.x, dt.y), 0.0) - 17.0;
+      float trackM = smoothstep(0.0, 0.3, sdR) * (1.0 - smoothstep(9.8, 10.1, sdR)) * (1.0 - turfM);
+      vec3 track = vec3(0.34, 0.075, 0.045) * (0.86 + 0.2 * n) * (0.94 + 0.12 * n2);
+      float lw = max(0.05, fwidth(sdR) * 0.7);
+      float lane = 1.0 - smoothstep(lw * 0.5, lw * 1.4, abs(fract(sdR / 1.22 + 0.5) - 0.5) * 1.22);
+      track = mix(track, vec3(0.8), lane * 0.55 * min(1.0, 0.07 / lw + 0.25));
+      vec3 col = mix(mix(earth, track, trackM), turf, turfM);
 
       // chalk lines (FIFA proportions)
       float w = max(0.3, fwidth(q.x) * 0.85);
@@ -280,17 +301,19 @@ function pitch(cx = -0.45, cz = 0.0, ax = 0.965, az = -0.2622, name = 'pitch') {
       }
       float line = (1.0 - smoothstep(w * 0.55, w * 1.15, L)) + (1.0 - smoothstep(0.0, w * 0.6, spot));
       float mark = clamp(line, 0.0, 1.0) * turfM;
-      col = mix(col, vec3(0.78, 0.76, 0.68), mark * 0.68);
+      col = mix(col, vec3(0.72, 0.72, 0.68), mark * 0.8);
 
       // the dark theme: black turf, and only the markings and the faint mown bands lit, in the one amber
-      diffuseColor.rgb = mix(col, vec3(0.008, 0.006, 0.004), uAmber);
+      float dkP = uAmber * (1.0 - smoothstep(0.35, 0.8, uFlood));
+      diffuseColor.rgb = mix(col, vec3(0.008, 0.006, 0.004), dkP);
       roughnessFactor = 0.95;
       // by night the pitch keeps a dim, even light of its own, and a trace of the red
-      vec3 gNight = col * uNight * (0.2 + 0.26 * turfM) + uRed * uNight * 0.03;
+      vec3 gNight = col * uNight * 0.06;
       vec3 gDark = vec3(0.95, 0.5, 0.17) * (0.9 * mark + 0.07 * turfM * (0.55 + 0.45 * band));
-      glow = mix(gNight, gDark, uAmber);
+      glow = mix(gNight, gDark, dkP);
     `,
     keep: 1,
+    flood: 1.0,
   })
 }
 
@@ -310,7 +333,7 @@ function ground() {
       diffuseColor.rgb = col;
       roughnessFactor = 1.0;
       float near = exp(-pow(length(vWP.xz) / (320.0 * uReach), 2.0));
-      glow = uRed * uNight * near * 0.2 * (0.5 + 0.5 * mid);
+      glow = uRed * uNight * near * near * 0.05 * (0.5 + 0.5 * mid);
     `,
   })
 }
@@ -337,7 +360,7 @@ function grass() {
       diffuseColor.rgb = col;
       roughnessFactor = 1.0;
       float near = exp(-pow(length(vWP.xz) / (320.0 * uReach), 2.0));
-      glow = uRed * uNight * near * 0.12;
+      glow = uRed * uNight * near * near * 0.02;
     `,
   })
 }
@@ -351,7 +374,7 @@ function paving() {
       diffuseColor.rgb = col * layerTint(vcol, 0.85, 0.3);
       roughnessFactor = 0.95;
       float near = exp(-pow(length(vWP.xz) / (320.0 * uReach), 2.0));
-      glow = uRed * uNight * near * 0.1;
+      glow = (uRed * 0.05 + vec3(1.0, 0.7, 0.42) * 0.035) * uNight * near;
     `,
   })
 }
@@ -374,7 +397,7 @@ function water() {
       vec3 refl = mix(uSkyH, uSkyZ, 0.35);
       float near = exp(-pow(length(vWP.xz) / 380.0, 2.0));
       float streak = 0.55 + 0.9 * (r1.x * 0.6 + r2.x * 0.4);
-      glow = refl * (0.06 + 0.85 * fres) + uRed * uNight * near * 0.85 * streak;
+      glow = refl * (0.06 + 0.85 * fres) + uRed * uNight * near * near * 0.30 * streak * (0.3 + fres);
     `,
     keep: 0.35, // in the dark theme the river keeps a little of the glazing's reflection
   })
@@ -398,7 +421,7 @@ function plaza() {
       roughnessFactor = 0.96;
       float near = exp(-pow(length(vWP.xz) / (320.0 * uReach), 2.0));
       float side = 1.0 - smoothstep(0.3, 0.72, nW.y);
-      glow = uRed * uNight * near * (0.1 + 0.55 * side);
+      glow = (uRed * (0.03 + 0.28 * side) + vec3(1.0, 0.72, 0.46) * 0.06) * uNight * near * (0.6 + 0.6 * n);
     `,
   })
 }

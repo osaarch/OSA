@@ -133,9 +133,10 @@ const STR = {
     areas: 'Areas of work',
     contact: 'Contact',
     viewWorks: 'View the works',
+    viewCourses: 'See the courses',
     portraitAlt: 'Portrait of Osama',
     unit: 'm',
-    chapters: ['A Landscape of Fragments', 'River and Architecture', 'Emerging from the Ground', 'Inside the Bowl'],
+    chapters: ['A Landscape of Fragments', 'River and Architecture', 'Emerging from the Ground', 'Inside the Bowl', 'One Landscape'],
   },
   ar: {
     soundOn: 'الصوت مفعّل',
@@ -207,9 +208,10 @@ const STR = {
     areas: 'مجالات العمل',
     contact: 'التواصل',
     viewWorks: 'تصفّح الأعمال',
+    viewCourses: 'شاهد الكورسات',
     portraitAlt: 'صورة أسامة',
     unit: 'م',
-    chapters: ['مشهد من الشظايا', 'النهر والعمارة', 'ينبثق من الأرض', 'داخل المدرّج'],
+    chapters: ['مشهد من الشظايا', 'النهر والعمارة', 'ينبثق من الأرض', 'داخل المدرّج', 'مشهد واحد'],
   },
 }
 

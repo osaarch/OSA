@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Color, NeutralToneMapping, PCFSoftShadowMap, ShaderChunk, Vector3 } from 'three'
 import Malwiya from './Malwiya'
+import Site, { birdInk } from './Site'
 import Ground, { groundUniforms } from './Ground'
 import Sky from './Sky'
 import Dust from './Dust'
@@ -30,16 +31,17 @@ const root = typeof document !== 'undefined' ? document.documentElement : null
 
 const GRAIN_DARK_LIGHT = new Color('#d29c66') // in the dark theme the specks are earth-amber
 const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+const BIRD_DARK = new Color('#4a3420')
 const UP = new Vector3(0, 1, 0)
 
 function Lights({ sunRef, hemiRef, fillRef }) {
   useLayoutEffect(() => {
     const sun = sunRef.current
     const cam = sun.shadow.camera
-    cam.left = -125
-    cam.right = 125
-    cam.top = 125
-    cam.bottom = -125
+    cam.left = -205
+    cam.right = 205
+    cam.top = 170
+    cam.bottom = -170
     cam.near = 20
     cam.far = 900
     cam.updateProjectionMatrix()
@@ -219,7 +221,8 @@ function Rig({ grade, refs }) {
     sun.position.copy(v.sun).multiplyScalar(430)
     sun.color.copy(grade.sunColor)
     sun.intensity = grade.sunIntensity
-    sun.target.position.set(0, 0, 0)
+    sun.target.position.set(0, 0, -115)
+    sun.position.z -= 115
     sun.target.updateMatrixWorld()
 
     const hemi = hemiRef.current
@@ -243,6 +246,12 @@ function Rig({ grade, refs }) {
     sm.uSunCol.value.copy(grade.sunColor)
     sm.uSunDir.value.copy(v.sun)
     sm.uGlow.value = grade.glow
+    sm.uTime.value = t
+    sm.uClouds.value = 1 - Math.max(smoothstep(0.72, 0.95, u), dk, nm * 0.55)
+    sm.uStars.value = dk * (1 - smoothstep(0.85, 0.97, u))
+    duskUniforms.uTime.value = t
+    duskUniforms.uLamp.value = Math.max(dk, 0.7 * nm) * (1 - smoothstep(0.9, 0.99, u))
+    birdInk.value.set('#2a231a').lerp(BIRD_DARK, Math.max(dk, nm))
 
     groundMat.current.color.copy(grade.ground)
     groundUniforms.uSpec.value = 1 - dk
@@ -411,6 +420,7 @@ export default function Scene() {
       <Ground materialRef={refs.groundMat} />
       <Dust materialRef={refs.dustMat} />
       <Malwiya />
+      <Site />
       <Grains meshRef={refs.grainMesh} materialRef={refs.grainMat} />
       <Veil meshRef={refs.veilMesh} materialRef={refs.veilMat} />
       <Rig grade={grade} refs={refs} />

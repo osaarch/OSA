@@ -1,0 +1,156 @@
+// ─────────────────────────────────────────────────────────────────────────────
+//  THE COURSES    everything the COURSES page says, in both languages.
+//  Two courses and three ways to take them. Edit the words here; the page builds itself from them.
+//  There is no price, date or number of hours on the page on purpose: add them only once they are fixed.
+//  Each module is written as: what is taught (text) and where the AI comes in (ai).
+// ─────────────────────────────────────────────────────────────────────────────
+const en = {
+  title: 'Courses',
+  headline: 'From the model to the image.',
+  intro:
+    'I teach the way I work: a precise model first, then AI on top of it. You learn to keep control of the architecture while AI speeds up the scripting, the studies and the final render.',
+  stages: ['AI render', 'Clay view', 'Rhino model'],
+  stageNote: 'One camera, one building: Al Rafidain Stadium. Move across the image.',
+  stageAria: 'The same view of Al Rafidain Stadium as Rhino linework, as a clay model and as an AI render',
+  revitAria: 'An exploded drawing of a small building: levels, columns, walls and openings',
+  linkTitle: 'How AI connects',
+  modulesTitle: 'What we cover',
+  resultTitle: 'What you leave with',
+  needTitle: 'What you need',
+  aiTag: 'With AI',
+  packsTitle: 'Packages',
+  packCta: 'Ask about this package',
+  ctaTitle: 'Reserve a place',
+  ctaText: 'Write to me with the package you want and your level. I will reply with the dates, the format and the price.',
+  ctaMail: 'Send an email',
+  subject: 'Course',
+  courses: [
+    {
+      slug: 'rhino',
+      title: 'Rhino + AI',
+      line: 'Model it freely, then render it with AI.',
+      text: 'For concept design, complex form and competition images. The stadium on this site was modelled this way.',
+      link: [
+        { t: 'Rhino model', d: 'Clean geometry, layers by material, one fixed camera.' },
+        { t: 'View, lines, depth', d: 'The view is exported as an image, as linework and as a depth map.' },
+        { t: 'AI render', d: 'AI adds light, material and atmosphere while the linework and depth hold the geometry.' },
+        { t: 'Correction', d: 'Details that drifted are repaired area by area, against the model.' },
+        { t: 'Final image', d: 'Upscaling, people, sky and one consistent style for the whole project.' },
+      ],
+      modules: [
+        { t: 'Rhino foundations', d: 'Interface, precision, curves, surfaces, solids and layers. Setting up a file you can trust.', ai: 'An AI tutor beside you: ask for a command, explain an error, get the steps.' },
+        { t: 'Form and concept', d: 'From sketch to mass: SubD, cutting, folding and fragmenting a form.', ai: 'Fast concept variations from a sketch, then back into Rhino as real geometry.' },
+        { t: 'Grasshopper', d: 'Parametric logic: grids, façades, panels and repetition you can change later.', ai: 'AI writes and explains the Python scripts inside Grasshopper.' },
+        { t: 'AI connected to Rhino', d: 'Linking an AI assistant to the open Rhino file.', ai: 'It creates objects, organises layers and repeats tasks from a written instruction, and you check the result.' },
+        { t: 'Rendering with AI', d: 'Camera, composition, material and light. How to write a prompt that respects the design.', ai: 'Linework and depth control, reference style, area repair and upscaling.' },
+        { t: 'Presentation', d: 'Diagrams, sequence of images and a competition board.', ai: 'Short animation from a still image, and one visual style across the set.' },
+      ],
+      result: ['A complete Rhino model of your own project', 'A set of AI renders in one style', 'A board ready to present', 'Your own prompt and settings library'],
+      need: ['A computer that runs Rhino', 'Rhino installed (a trial version is enough to begin)', 'No earlier experience with AI'],
+    },
+    {
+      slug: 'revit',
+      title: 'Revit + AI',
+      line: 'Document it properly, and let AI do the repetition.',
+      text: 'For plans, sections, schedules and work with an office or a site team.',
+      link: [
+        { t: 'Revit model', d: 'Levels, grids, families and correct information in every element.' },
+        { t: 'Data', d: 'Schedules, sheets and views are read out of the model.' },
+        { t: 'AI', d: 'AI writes the scripts, checks the data and drafts the text.' },
+        { t: 'Back to the model', d: 'The script runs in Revit and the drawings update themselves.' },
+        { t: 'Drawings and renders', d: 'A clean set of sheets, and 3D views taken into AI rendering.' },
+      ],
+      modules: [
+        { t: 'Revit foundations', d: 'Levels, grids, walls, floors, roofs, stairs and openings. How BIM thinking differs from drawing.', ai: 'Questions answered on your own file, step by step.' },
+        { t: 'Plans, sections, elevations', d: 'Views, scales, line weights and view templates that give a drawing its identity.', ai: 'Checking a sheet for missing tags, dimensions and naming.' },
+        { t: 'Families', d: 'Building doors, windows and furniture with parameters that work.', ai: 'Planning the parameters and formulas before you build.' },
+        { t: 'Schedules and quantities', d: 'Areas, doors, finishes and quantities straight from the model.', ai: 'Reading the exported tables, finding errors and summarising them.' },
+        { t: 'Automation', d: 'Dynamo and Python for renaming, numbering, sheets and repeated work.', ai: 'AI writes the script from a description. You learn to read it, test it and run it safely.' },
+        { t: 'From Revit to the image', d: 'Preparing a 3D view, bringing a Rhino form in, exporting for rendering.', ai: 'The same controlled rendering method, starting from a Revit view.' },
+      ],
+      result: ['A complete Revit model of a small building', 'A set of plans, sections and elevations', 'Schedules that update themselves', 'Scripts you can use again'],
+      need: ['A Windows computer that runs Revit', 'Revit installed (student or trial version)', 'A basic reading of architectural drawings'],
+    },
+  ],
+  packs: [
+    { slug: 'rhino', title: 'Rhino + AI', line: 'Form and image', items: ['The full Rhino course', 'AI connected to Rhino', 'AI rendering', 'One finished project'] },
+    { slug: 'revit', title: 'Revit + AI', line: 'Drawings and data', items: ['The full Revit course', 'Scripts and automation with AI', 'Schedules and sheets', 'One finished drawing set'] },
+    { slug: 'complete', title: 'Complete', line: 'Concept to drawings', main: true, items: ['Both courses, in order', 'Moving a form from Rhino to Revit', 'One project from concept to sheets', 'Portfolio review at the end'] },
+  ],
+}
+
+const ar = {
+  title: 'الكورسات',
+  headline: 'من الموديل إلى الصورة.',
+  intro: 'أدرّس بالطريقة التي أعمل بها: موديل دقيق أولًا، ثم الذكاء الاصطناعي فوقه. تتعلّم أن تبقى العمارة تحت سيطرتك، بينما يسرّع الذكاء الاصطناعي البرمجة والدراسات والريندر النهائي.',
+  stages: ['ريندر AI', 'موديل أبيض', 'موديل Rhino'],
+  stageNote: 'كاميرا واحدة ومبنى واحد: ملعب الرافدين. حرّك المؤشر فوق الصورة.',
+  stageAria: 'المشهد نفسه لملعب الرافدين: خطوط من Rhino، ثم موديل أبيض، ثم ريندر بالذكاء الاصطناعي',
+  revitAria: 'رسم مفكّك لمبنى صغير: طوابق وأعمدة وجدران وفتحات',
+  linkTitle: 'كيف يرتبط الذكاء الاصطناعي',
+  modulesTitle: 'المحاور',
+  resultTitle: 'ماذا تملك في النهاية',
+  needTitle: 'ماذا تحتاج',
+  aiTag: 'مع الذكاء الاصطناعي',
+  packsTitle: 'الباقات',
+  packCta: 'اسأل عن هذه الباقة',
+  ctaTitle: 'احجز مكانك',
+  ctaText: 'اكتب لي الباقة التي تريدها ومستواك، وأردّ عليك بالمواعيد وطريقة الدراسة والسعر.',
+  ctaMail: 'أرسل بريدًا',
+  subject: 'كورس',
+  courses: [
+    {
+      slug: 'rhino',
+      title: 'Rhino + AI',
+      line: 'صمّم الشكل بحرية، ثم أخرجه بالذكاء الاصطناعي.',
+      text: 'للتصميم المفاهيمي والأشكال المعقّدة وصور المسابقات. ملعب الرافدين في هذا الموقع مُنمذج بهذه الطريقة.',
+      link: [
+        { t: 'موديل Rhino', d: 'هندسة نظيفة، طبقات حسب المادة، وكاميرا ثابتة.' },
+        { t: 'مشهد وخطوط وعمق', d: 'يُصدَّر المشهد صورةً وخطوطًا وخريطة عمق.' },
+        { t: 'ريندر AI', d: 'يضيف الذكاء الاصطناعي الضوء والمادة والجو، وتُبقي الخطوط والعمق الشكل كما هو.' },
+        { t: 'التصحيح', d: 'تُصلَح التفاصيل التي تغيّرت جزءًا جزءًا بالرجوع إلى الموديل.' },
+        { t: 'الصورة النهائية', d: 'رفع الدقة، والناس والسماء، وأسلوب واحد للمشروع كله.' },
+      ],
+      modules: [
+        { t: 'أساسيات Rhino', d: 'الواجهة والدقة والمنحنيات والسطوح والكتل والطبقات، وتجهيز ملف يمكن الاعتماد عليه.', ai: 'مساعد إلى جانبك: تسأله عن أمر، أو يشرح لك خطأ، أو يعطيك الخطوات.' },
+        { t: 'الشكل والفكرة', d: 'من السكتش إلى الكتلة: SubD والقصّ والطيّ وتفكيك الشكل.', ai: 'بدائل سريعة للفكرة من السكتش، ثم العودة بها إلى Rhino هندسةً حقيقية.' },
+        { t: 'Grasshopper', d: 'المنطق البارامتري: شبكات وواجهات وألواح وتكرار يمكنك تغييره لاحقًا.', ai: 'يكتب الذكاء الاصطناعي سكربتات Python داخل Grasshopper ويشرحها.' },
+        { t: 'ربط الذكاء الاصطناعي بـ Rhino', d: 'توصيل مساعد ذكاء اصطناعي بملف Rhino المفتوح.', ai: 'ينشئ العناصر ويرتّب الطبقات ويكرّر المهام من تعليمات مكتوبة، وأنت تراجع النتيجة.' },
+        { t: 'الريندر بالذكاء الاصطناعي', d: 'الكاميرا والتكوين والمادة والضوء، وكيف تكتب وصفًا يحترم التصميم.', ai: 'التحكم بالخطوط والعمق، وأسلوب مرجعي، وإصلاح جزء من الصورة، ورفع الدقة.' },
+        { t: 'الإخراج والعرض', d: 'دايغرامات وتسلسل صور ولوحة مسابقة.', ai: 'حركة قصيرة من صورة ثابتة، وأسلوب بصري واحد للمجموعة.' },
+      ],
+      result: ['موديل Rhino كامل لمشروعك أنت', 'مجموعة ريندرات بأسلوب واحد', 'لوحة جاهزة للعرض', 'مكتبتك الخاصة من الأوصاف والإعدادات'],
+      need: ['حاسوب يشغّل Rhino', 'برنامج Rhino (النسخة التجريبية تكفي للبداية)', 'لا تحتاج خبرة سابقة بالذكاء الاصطناعي'],
+    },
+    {
+      slug: 'revit',
+      title: 'Revit + AI',
+      line: 'وثّق المشروع كما يجب، واترك التكرار للذكاء الاصطناعي.',
+      text: 'للمخططات والمقاطع والجداول والعمل مع مكتب أو فريق موقع.',
+      link: [
+        { t: 'موديل Revit', d: 'مناسيب ومحاور وعائلات ومعلومات صحيحة في كل عنصر.' },
+        { t: 'البيانات', d: 'تُستخرج الجداول واللوحات والمشاهد من الموديل.' },
+        { t: 'الذكاء الاصطناعي', d: 'يكتب السكربتات ويفحص البيانات ويصوغ النصوص.' },
+        { t: 'العودة إلى الموديل', d: 'يعمل السكربت داخل Revit فتتحدّث الرسومات وحدها.' },
+        { t: 'رسومات وريندر', d: 'مجموعة لوحات نظيفة، ومشاهد ثلاثية الأبعاد تنتقل إلى ريندر AI.' },
+      ],
+      modules: [
+        { t: 'أساسيات Revit', d: 'المناسيب والمحاور والجدران والأرضيات والسقوف والسلالم والفتحات، والفرق بين BIM والرسم.', ai: 'إجابات على ملفك أنت، خطوة بخطوة.' },
+        { t: 'مخططات ومقاطع وواجهات', d: 'المشاهد والمقاييس وسماكات الخطوط والقوالب التي تعطي الرسم هويته.', ai: 'فحص اللوحة لاكتشاف الرموز والأبعاد والتسميات الناقصة.' },
+        { t: 'العائلات', d: 'بناء أبواب وشبابيك وأثاث بمتغيرات تعمل بشكل صحيح.', ai: 'التخطيط للمتغيرات والمعادلات قبل البناء.' },
+        { t: 'الجداول والكميات', d: 'المساحات والأبواب والإنهاءات والكميات من الموديل مباشرة.', ai: 'قراءة الجداول المصدّرة واكتشاف الأخطاء وتلخيصها.' },
+        { t: 'الأتمتة', d: 'Dynamo وPython لإعادة التسمية والترقيم واللوحات والعمل المتكرر.', ai: 'يكتب السكربت من وصفك، وتتعلّم أن تقرأه وتختبره وتشغّله بأمان.' },
+        { t: 'من Revit إلى الصورة', d: 'تجهيز مشهد ثلاثي الأبعاد، وإدخال شكل من Rhino، والتصدير للريندر.', ai: 'طريقة الريندر نفسها، لكن من مشهد Revit.' },
+      ],
+      result: ['موديل Revit كامل لمبنى صغير', 'مجموعة مخططات ومقاطع وواجهات', 'جداول تتحدّث وحدها', 'سكربتات تستعملها مرة أخرى'],
+      need: ['حاسوب Windows يشغّل Revit', 'برنامج Revit (نسخة طلابية أو تجريبية)', 'معرفة بسيطة بقراءة الرسومات المعمارية'],
+    },
+  ],
+  packs: [
+    { slug: 'rhino', title: 'Rhino + AI', line: 'الشكل والصورة', items: ['كورس Rhino كاملًا', 'ربط الذكاء الاصطناعي بـ Rhino', 'الريندر بالذكاء الاصطناعي', 'مشروع واحد مكتمل'] },
+    { slug: 'revit', title: 'Revit + AI', line: 'الرسومات والبيانات', items: ['كورس Revit كاملًا', 'سكربتات وأتمتة بالذكاء الاصطناعي', 'جداول ولوحات', 'مجموعة رسومات مكتملة'] },
+    { slug: 'complete', title: 'الباقة الكاملة', line: 'من الفكرة إلى الرسومات', main: true, items: ['الكورسان بالترتيب', 'نقل الشكل من Rhino إلى Revit', 'مشروع واحد من الفكرة إلى اللوحات', 'مراجعة البورتفوليو في النهاية'] },
+  ],
+}
+
+export const coursesText = { en, ar }

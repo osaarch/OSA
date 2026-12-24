@@ -47,6 +47,7 @@ function nightBlend(u, g, nm) {
   g.glow = lerp(g.glow, 0.5 * live, nm)
   g.dust = lerp(g.dust, 0.3 * live, nm)
   g.redLight = lerp(g.redLight, 0.92 * live, nm)
+  g.flood = lerp(g.flood, (0.6 + 0.4 * smoothstep(0.4, 0.66, u)) * live, nm)
   g.night = lerp(g.night, 1, nm)
   g.dusk = lerp(g.dusk, 1, nm)
 }
@@ -68,7 +69,7 @@ function darkBlend(u, g, dm) {
   g.fog.copy(g.skyHorizon).multiplyScalar(0.8)
   g.fogDensity = lerp(g.fogDensity, 0.0008, dm)
   g.sunColor.lerp(D_LIGHT, dm)
-  g.sunIntensity = lerp(g.sunIntensity, 0, dm) // no moon, no sun: the glass is the only light
+  g.sunIntensity = lerp(g.sunIntensity, 0.9 * live, dm) // the faintest raking light, so the black forms can be read
   g.sunElevation = lerp(g.sunElevation, 0.3, dm)
   g.hemiSky.lerp(D_HEMI_SKY, dm)
   g.hemiGround.lerp(D_HEMI_GR, dm)
@@ -77,9 +78,9 @@ function darkBlend(u, g, dm) {
   g.glow = lerp(g.glow, 0, dm)
   g.dust = lerp(g.dust, 0.35 * live, dm)
   g.redLight = lerp(g.redLight, 1.0 * live, dm) // drives how much the glazing is lit
-  g.crowd = lerp(g.crowd, 0, dm)
   g.night = lerp(g.night, 1, dm)
   g.dusk = lerp(g.dusk, 1, dm)
+  g.flood = lerp(g.flood, (0.42 + 0.58 * smoothstep(0.4, 0.66, u)) * live, dm) // the match is on: the bowl glows from the first frame
   g.dark = dm
 }
 
@@ -104,6 +105,8 @@ export function createGrade() {
     glow: 1,
     dust: 1,
     redLight: 0,
+    crowd: 0,
+    flood: 0,
   }
 }
 
@@ -134,7 +137,8 @@ export function gradeAt(u, g, nm = 0, dm = 0) {
   g.dust = (1 - 0.75 * smoothstep(0.35, 0.8, u)) * live
 
   g.redLight = smoothstep(0.5, 0.82, u) * live // the red light spilling from the stadium
-  g.crowd = smoothstep(0.62, 0.86, u) * live
+  g.crowd = smoothstep(0.02, 0.5, u) * live // the stands fill as the visitor comes nearer
+  g.flood = smoothstep(0.42, 0.66, u) * live
   if (nm > 0.001) nightBlend(u, g, nm)
   g.dark = 0
   if (dm > 0.001) darkBlend(u, g, dm)

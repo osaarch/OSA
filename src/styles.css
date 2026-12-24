@@ -520,7 +520,7 @@ html.is-intro.is-started .intro-skip {
      sit on top of scrolling content */
   right: auto;
   left: var(--pad);
-  top: calc(var(--pad) + 7.4vw);
+  top: calc(var(--pad) + min(10.5vw, 201px));
   flex-direction: column;
   align-items: flex-start;
   gap: 0.2em;
@@ -2936,4 +2936,445 @@ html:not(.is-night):not(.is-dark):not(.is-intro):is(:not(.pj-ready), .pj-done) :
   --ink-3: rgba(255, 255, 255, 0.5);
   --line: rgba(255, 255, 255, 0.18);
   color: #ffffff;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE PORTRAIT without its background: the figure stands on the page itself
+   ═══════════════════════════════════════════════════════════════════════════ */
+.portrait-frame {
+  background: none;
+  aspect-ratio: auto;
+  overflow: visible;
+}
+.portrait-frame .frame-img {
+  height: auto;
+  object-fit: contain;
+  /* the pullover dissolves into the page instead of ending on a cut */
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent 99%);
+}
+.osa-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 3.4em;
+}
+/* the words over the 3D journeys stay readable over a bright stand or a white flag */
+html.pj-ready :is(.pj-chap, .pj-read, .pj-scroll) {
+  text-shadow: 0 0 calc(var(--pj-ink, 0) * 22px) rgba(0, 0, 0, calc(var(--pj-ink, 0) * 0.75)), 0 0 calc(var(--pj-ink, 0) * 5px) rgba(0, 0, 0, calc(var(--pj-ink, 0) * 0.5));
+}
+html.pj-ready:not(.pj-done) :is(.menu a, .ctl, .back, .corner-link) {
+  filter: drop-shadow(0 0 calc(var(--pj-ink, 0) * 9px) rgba(0, 0, 0, calc(var(--pj-ink, 0) * 0.8)));
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   COURSES (src/pages/Courses.jsx, words in src/courses.js)
+   ═══════════════════════════════════════════════════════════════════════════ */
+.cs-wrap {
+  margin-left: calc(var(--rail) + var(--pad));
+  padding: 13vh var(--pad) 12vh 0;
+  max-width: 1500px;
+}
+.cs-head {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: clamp(24px, 4vw, 80px);
+  align-items: end;
+  margin-bottom: clamp(28px, 5vh, 56px);
+}
+.cs-title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(34px, 4.6vw, 84px);
+  line-height: 1.06;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+.cs-intro,
+.cs-text {
+  margin: 0;
+  max-width: 34em;
+  font-size: clamp(15px, 1.15vw, 19px);
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.cs-stage {
+  margin: 0;
+}
+.cs-stack {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  background: #0b0c0e;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  --a: 34%;
+  --b: 58%;
+}
+.cs-stack img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 32%;
+}
+.cs-clay {
+  clip-path: inset(0 calc(100% - var(--b)) 0 0);
+}
+.cs-render {
+  clip-path: inset(0 calc(100% - var(--a)) 0 0);
+}
+.cs-tag {
+  position: absolute;
+  bottom: 1.5em;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff;
+  pointer-events: none;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.7);
+}
+.cs-tag-a {
+  left: 1.8em;
+}
+.cs-tag-b {
+  right: 1.8em;
+}
+.cs-stage figcaption {
+  margin-top: 1.3em;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.cs-course {
+  padding-top: clamp(56px, 11vh, 120px);
+  scroll-margin-top: 0;
+}
+.cs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.4em;
+}
+.cs-tabs a {
+  font-size: clamp(28px, 4.4vw, 78px);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  color: var(--ink);
+  opacity: 0.28;
+  transition: opacity 0.5s;
+}
+.cs-tabs a:hover {
+  opacity: 0.7;
+}
+.cs-tabs a.is-on {
+  opacity: 1;
+}
+.cs-body {
+  animation: pageIn 0.7s ease both;
+}
+.cs-lead {
+  padding-top: clamp(28px, 5vh, 56px);
+}
+.cs-lead.has-drawing {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(24px, 4vw, 72px);
+  align-items: center;
+}
+.cs-line {
+  margin: 0 0 0.7em;
+  max-width: 20em;
+  font-weight: 400;
+  font-size: clamp(22px, 2.3vw, 40px);
+  line-height: 1.28;
+}
+.cs-h {
+  margin: clamp(48px, 9vh, 96px) 0 1.6em;
+  font-weight: 400;
+  font-size: clamp(18px, 1.5vw, 25px);
+  color: var(--ink);
+}
+/* the chain from the model to the image: a light travels along it */
+.cs-link {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.cs-link li {
+  position: relative;
+  padding: 30px clamp(12px, 1.6vw, 30px) 0 0;
+}
+.cs-link i {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+}
+.cs-link i::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.cs-link i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  animation: csFlow 7s linear calc(var(--i) * 1s) infinite;
+}
+@keyframes csFlow {
+  0% { transform: scaleX(0); opacity: 1; }
+  14.3% { transform: scaleX(1); opacity: 1; }
+  45% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+.cs-link b {
+  display: block;
+  font-weight: 400;
+  font-size: clamp(16px, 1.3vw, 21px);
+  line-height: 1.35;
+}
+.cs-link p {
+  margin: 0.6em 0 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.cs-mods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(36px, 6vh, 64px) clamp(28px, 5vw, 96px);
+}
+.cs-mods h4 {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(20px, 1.8vw, 30px);
+  line-height: 1.3;
+}
+.cs-mods p {
+  margin: 0.7em 0 0;
+  max-width: 32em;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+.cs-mods .cs-ai {
+  margin-top: 0.9em;
+  color: var(--ink);
+}
+.cs-ai span {
+  display: block;
+  margin-bottom: 0.15em;
+  font-size: 13px;
+  color: var(--sand);
+}
+.cs-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(28px, 5vw, 96px);
+}
+.cs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(16px, 1.25vw, 20px);
+  line-height: 1.5;
+}
+.cs-list li {
+  padding: 0.42em 0;
+}
+.cs-list.is-quiet {
+  color: var(--ink-2);
+}
+.cs-packs-wrap {
+  padding-top: clamp(72px, 14vh, 150px);
+}
+.cs-packs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: clamp(12px, 1.4vw, 24px);
+  margin-top: clamp(20px, 3vh, 36px);
+}
+.cs-pack {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 2.1vw, 38px);
+  background: var(--surface);
+}
+.cs-pack.is-main {
+  background: var(--ink);
+  color: var(--bg);
+}
+.cs-pack h3 {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(22px, 2vw, 34px);
+}
+.cs-pack > p {
+  margin: 0.3em 0 0;
+  opacity: 0.65;
+}
+.cs-pack ul {
+  list-style: none;
+  margin: clamp(24px, 4vh, 44px) 0 clamp(28px, 5vh, 56px);
+  padding: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.cs-pack li {
+  padding: 0.36em 0;
+}
+.cs-pack a {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+  font-size: 14px;
+  text-decoration: none;
+  color: inherit;
+  transition: gap 0.5s var(--ease);
+}
+.cs-pack a:hover {
+  gap: 1.6em;
+}
+.cs-end {
+  padding-top: clamp(72px, 14vh, 150px);
+}
+.cs-end-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2em 2.2em;
+  margin-top: 2.2em;
+}
+.cs-end-links a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.cs-btn {
+  padding: 1em 2em;
+  border: 1px solid var(--ink);
+  transition: background 0.4s, color 0.4s;
+}
+.cs-end-links .cs-btn:hover,
+.cs-end-links .cs-btn:focus-visible {
+  background: var(--ink);
+  color: var(--bg);
+}
+/* the Revit drawing */
+.rd {
+  display: block;
+  width: 100%;
+  max-height: 74vh;
+  overflow: visible;
+}
+.rd-level {
+  animation: rdLift 9s var(--ease) infinite;
+}
+@keyframes rdLift {
+  0%, 12% { transform: translateY(0); }
+  42%, 70% { transform: translateY(calc(var(--l) * -34px)); }
+  96%, 100% { transform: translateY(0); }
+}
+.rd polygon, .rd line, .rd polyline {
+  stroke: var(--ink);
+  stroke-width: 0.8;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.rd .rd-top, .rd .rd-side {
+  fill: var(--bg);
+}
+.rd .rd-plan * {
+  stroke: var(--ink-2);
+}
+.rd .rd-col line {
+  stroke: var(--ink-3);
+}
+.rd .rd-wall {
+  fill: color-mix(in srgb, var(--ink) 7%, transparent);
+  stroke-width: 0.6;
+}
+.rd .rd-win {
+  fill: color-mix(in srgb, var(--ink) 20%, transparent);
+  stroke-width: 0.5;
+}
+.rd-tag {
+  font-size: 10px;
+  fill: var(--ink-2);
+}
+html[lang='ar'] .courses :is(.cs-title, .cs-line, .cs-h) {
+  line-height: 1.5;
+}
+html[lang='ar'] .cs-stack {
+  direction: ltr;
+}
+@media (max-width: 900px) {
+  .cs-wrap {
+    margin-left: var(--pad);
+    padding-top: 150px;
+  }
+  .cs-head,
+  .cs-lead.has-drawing,
+  .cs-mods,
+  .cs-two,
+  .cs-packs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-stack {
+    aspect-ratio: 4 / 3.4;
+  }
+  .cs-link {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .cs-link li {
+    padding: 0 0 0 26px;
+  }
+  .cs-link i {
+    top: 8px;
+    bottom: -34px;
+    right: auto;
+    width: 1px;
+    height: auto;
+  }
+  .cs-link li:last-child i {
+    bottom: 0;
+  }
+  .cs-link i::before {
+    left: -4px;
+    top: 0;
+  }
+  .cs-link i::after {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-level,
+  .cs-link i::after {
+    animation: none;
+  }
+}
+/* on a phone the wordmark and the corner link sit over the page: what scrolls dissolves before it reaches them */
+@media (max-width: 900px) {
+  .page:is(.courses, .osa, .works-choose) {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 92px, #000 132px, #000 calc(100% - 78px), transparent calc(100% - 44px));
+    mask-image: linear-gradient(to bottom, transparent 92px, #000 132px, #000 calc(100% - 78px), transparent calc(100% - 44px));
+  }
+  .page.osa .osa-grid {
+    padding-top: 140px;
+  }
 }

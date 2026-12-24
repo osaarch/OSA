@@ -74,7 +74,7 @@ const D_ZENITH = c('#000000')
 const D_LIGHT = c('#d29c66')
 const D_HEMI_SKY = c('#140b06')
 const D_HEMI_GROUND = c('#030201')
-const D_GROUND = c('#000000')
+const D_GROUND = c('#2a2018')
 const tmpD = new Color()
 
 function darkBlend(u, g, dm) {
@@ -85,7 +85,7 @@ function darkBlend(u, g, dm) {
   g.fog.copy(g.skyHorizon).multiplyScalar(0.8)
   g.fogDensity = lerp(g.fogDensity, 0.0007, dm)
   lerpCol(g.sunColor, D_LIGHT)
-  g.sunIntensity = lerp(g.sunIntensity, 3.6 * live, dm)
+  g.sunIntensity = lerp(g.sunIntensity, 1.5 * live, dm) // a low, faint raking light: the lamps on the ground do the rest
   g.sunElevation = lerp(g.sunElevation, 0.2, dm)
   lerpCol(g.hemiSky, D_HEMI_SKY)
   lerpCol(g.hemiGround, D_HEMI_GROUND)

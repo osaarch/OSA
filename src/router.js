@@ -22,6 +22,8 @@ export function parseHash(hash = window.location.hash) {
     const slug = h.slice(6)
     return { name: 'project', slug, path: `/works/${slug}` }
   }
+  // COURSES: #courses, or one of them: #courses-rhino, #courses-revit
+  if (h === 'courses' || h.startsWith('courses-')) return { name: 'courses', course: h.slice(8) || null, path: h === 'courses' ? '/courses' : `/courses/${h.slice(8)}` }
   if (h === 'works') return { name: 'works', path: '/works' }
   return { name: 'home', path: '/' }
 }
