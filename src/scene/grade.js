@@ -35,12 +35,12 @@ export const sunAzimuth = (u) => lerp(SUN_AZ_START, SUN_AZ_END, u)
 
 // NIGHT MODE — moonlit, rainy darkness instead of the late afternoon. It fades to the same
 // black at the end of the journey, so the menu still arrives on pure black.
-const N_HORIZON = c('#1b2a45')
-const N_ZENITH = c('#040812')
-const N_MOON = c('#9db6e6')
-const N_HEMI_SKY = c('#2a3c60')
-const N_HEMI_GROUND = c('#10151f')
-const N_GROUND = c('#2c3442')
+const N_HORIZON = c('#22252b')
+const N_ZENITH = c('#06080a')
+const N_MOON = c('#c6cad2')
+const N_HEMI_SKY = c('#3b3e45')
+const N_HEMI_GROUND = c('#15171a')
+const N_GROUND = c('#34363a')
 const tmpN = new Color()
 
 function nightBlend(u, g, nm) {

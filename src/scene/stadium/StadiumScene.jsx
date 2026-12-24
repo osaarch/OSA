@@ -11,12 +11,15 @@ import {
   Mesh,
   NeutralToneMapping,
   PCFSoftShadowMap,
+  PerspectiveCamera,
+  Plane,
   PlaneGeometry,
   ShaderMaterial,
   Shape,
   ShapeGeometry,
   Vector2,
   Vector3,
+  Vector4,
   WebGLRenderTarget,
 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
@@ -306,6 +309,55 @@ function Lights({ sunRef, hemiRef, fillRef }) {
   )
 }
 
+// a planar reflection about the river's level, with the near plane laid on the water so nothing below it shows
+const RIVER = -3.2
+function drawMirror(m, gl, scene, camera, f, sky) {
+  if (!m.hide) {
+    m.hide = []
+    scene.traverse((o) => {
+      if (o.name === 'water' || o.name === 'crowd' || o.name === 'walkers' || o.name === 'teams') m.hide.push(o)
+      else if (o.isPoints) m.hide.push(o)
+    })
+    if (!m.hide.some((o) => o.name === 'water')) {
+      m.hide = null
+      return
+    }
+  }
+  const c = m.cam
+  c.position.set(camera.position.x, 2 * RIVER - camera.position.y, camera.position.z)
+  c.up.set(0, -1, 0)
+  c.lookAt(c.position.x + f.x, c.position.y - f.y, c.position.z + f.z)
+  c.near = camera.near
+  c.far = camera.far
+  c.updateMatrixWorld()
+  c.projectionMatrix.copy(camera.projectionMatrix)
+  SU.uReflM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse)
+  m.pl.setFromNormalAndCoplanarPoint(UP, m.p.set(0, RIVER, 0)).applyMatrix4(c.matrixWorldInverse)
+  const k = m.v4.set(m.pl.normal.x, m.pl.normal.y, m.pl.normal.z, m.pl.constant)
+  const pe = c.projectionMatrix.elements
+  const q = m.q.set((Math.sign(k.x) + pe[8]) / pe[0], (Math.sign(k.y) + pe[9]) / pe[5], -1, (1 + pe[10]) / pe[14])
+  k.multiplyScalar(2 / k.dot(q))
+  pe[2] = k.x
+  pe[6] = k.y
+  pe[10] = k.z + 1
+  pe[14] = k.w
+  c.projectionMatrixInverse.copy(c.projectionMatrix).invert()
+  const was = m.hide.map((o) => o.visible)
+  m.hide.forEach((o) => (o.visible = false))
+  sky.position.copy(c.position)
+  const auto = gl.shadowMap.autoUpdate
+  gl.shadowMap.autoUpdate = false
+  SU.uRefl.value = null
+  gl.setRenderTarget(m.rt)
+  gl.clear()
+  gl.render(scene, c)
+  gl.setRenderTarget(null)
+  gl.shadowMap.autoUpdate = auto
+  SU.uRefl.value = m.rt.texture
+  sky.position.copy(camera.position)
+  m.hide.forEach((o, i) => (o.visible = was[i]))
+}
+
 // ── one component owns the frame: spring → grade → camera (+ mouse) → world → render ──
 function Rig({ grade, refs }) {
   const { sunRef, hemiRef, fillRef, fogRef, skyMesh, skyMat, dustMat, grainMesh, grainMat } = refs
@@ -360,6 +412,15 @@ function Rig({ grade, refs }) {
   }, [gl, scene, camera])
   useEffect(() => () => post && post.c.dispose(), [post])
 
+  // the river's mirror: the site drawn a second time from under the water line, at a third of the size. Only
+  // while the river can be seen, and only where the machine has room for it (the same rule as the bloom).
+  const mirror = useMemo(() => {
+    if (!post) return null
+    const cam = new PerspectiveCamera()
+    return { cam, rt: new WebGLRenderTarget(640, 360, { type: HalfFloatType }), p: new Vector3(), t: new Vector3(), f: new Vector3(), pl: new Plane(), v4: new Vector4(), q: new Vector4(), hide: null }
+  }, [post])
+  useEffect(() => () => mirror && mirror.rt.dispose(), [mirror])
+
   useFrame(({ clock }, dtRaw) => {
     if (!stadiumWorld.active || !stadiumLoad.get().ready) return
     const dt = Math.min(dtRaw, 0.1)
@@ -390,7 +451,7 @@ function Rig({ grade, refs }) {
         end: grade.black, // the ending: the music resolves on the logo screen
       })
       // the whistle and the roar, once, as the camera reaches the full stands
-      if (u > 0.78 && !st.cheered) {
+      if (u > 0.7 && !st.cheered) {
         st.cheered = true
         audio.cheer()
       } else if (u < 0.66) st.cheered = false
@@ -423,7 +484,7 @@ function Rig({ grade, refs }) {
 
     // camera
     samplePath(u, P)
-    const pm = 1 - smoothstep(0.7, 0.86, u)
+    const pm = 1 - 0.75 * smoothstep(0.62, 0.7, u)
     const yaw = (st.px * 0.06 + Math.sin(t * 0.21) * 0.005) * pm
     const pitch = (st.py * 0.035 + Math.sin(t * 0.17 + 1) * 0.004) * pm
     const rx = Math.cos(P.theta)
@@ -490,7 +551,7 @@ function Rig({ grade, refs }) {
     SU.uKey.value.copy(grade.sunColor).multiplyScalar(grade.sunIntensity * 0.24)
     SU.uFogC.value.copy(grade.fog)
     SU.uFogD.value = grade.fogDensity
-    SU.uHaloC.value.set('#ff8a6a').lerp(HALO_AMBER, dk)
+    SU.uHaloC.value.set('#ffb880').lerp(HALO_AMBER, dk)
     if (SU.life) SU.life(t)
     if (SU.lines) {
       SU.lines.color.set('#ffc98a').multiplyScalar(1.6 * grade.flood)
@@ -499,7 +560,7 @@ function Rig({ grade, refs }) {
     }
     SU.uReach.value = 1 + 0.9 * smoothstep(0.78, 0.94, u) // the red wash on the ground widens as the camera draws back
     SU.uAmber.value = dk
-    SU.uRed.value.set('#ff3326').lerp(DARK_AMBER, dk)
+    SU.uRed.value.set('#ff9450').lerp(DARK_AMBER, dk)
     SU.uSkyH.value.copy(grade.skyHorizon)
     SU.uSkyZ.value.copy(grade.skyZenith)
 
@@ -576,6 +637,10 @@ function Rig({ grade, refs }) {
 
     if (stadiumWorld.forceFrames > 0) stadiumWorld.forceFrames--
     const r0 = STILL ? performance.now() : 0
+    SU.uPx.value = (h * gl.getPixelRatio() * 0.5) / Math.tan((P.fov * Math.PI) / 360)
+    const river = mirror && post.on && !(u > 0.6 && u < 0.875) && grade.black < 0.98
+    SU.uReflOn.value = river ? 1 : 0
+    if (river) drawMirror(mirror, gl, scene, camera, v.f, skyMesh.current)
     const lin = post && post.on ? 1 : 0
     dm.uLinear.value = lin
     if (lin) {

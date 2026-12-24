@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useI18n } from '../i18n'
 import { coursesText } from '../courses'
-import { href } from '../router'
 import { Reveal } from '../ui/Frame'
 import { Arrow } from '../ui/Arrow'
 import RevitDrawing from '../ui/RevitDrawing'
@@ -58,7 +57,7 @@ function Stages({ t }) {
     s.to = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
   }
   return (
-    <figure className="cs-stage">
+    <div className="cs-stage">
       <div className="cs-stack" ref={box} dir="ltr" onPointerMove={move} onPointerDown={move} onPointerLeave={() => (s.held = false)} role="img" aria-label={t.stageAria}>
         <img src={line} alt="" draggable="false" />
         <img src={clay} alt="" draggable="false" className="cs-clay" />
@@ -66,27 +65,17 @@ function Stages({ t }) {
         <span className="cs-tag cs-tag-a">{t.stages[0]}</span>
         <span className="cs-tag cs-tag-b">{t.stages[2]}</span>
       </div>
-      <figcaption>{t.stageNote}</figcaption>
-    </figure>
+    </div>
   )
 }
 
-export default function Courses({ which, go }) {
+export default function Courses({ which }) {
   const { lang, profile } = useI18n()
   const t = coursesText[lang]
-  const [slug, setSlug] = useState(which || 'rhino')
-  const course = t.courses.find((c) => c.slug === slug) || t.courses[0]
-  const body = useRef(null)
-  const mail = (name) => `mailto:${profile.email}?subject=${encodeURIComponent(`${t.subject}: ${name}`)}`
-
-  const pick = (e, next, scroll) => {
-    e.preventDefault()
-    setSlug(next)
-    // the address follows, so one course can be shared, but the page is not rebuilt
-    history.replaceState(null, '', href(`/courses/${next}`))
-    if (scroll) body.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
+  // #courses-revit opens the page at that package
+  useEffect(() => {
+    if (which) document.getElementById(`pack-${which}`)?.scrollIntoView({ block: 'center' })
+  }, [which])
   return (
     <main className="page courses" aria-labelledby="courses-title">
       <div className="cs-wrap">
@@ -98,128 +87,37 @@ export default function Courses({ which, go }) {
             {t.intro}
           </Reveal>
         </header>
-        <Reveal delay={0.12}>
-          <Stages t={t} />
-        </Reveal>
-
-        <section className="cs-course" ref={body}>
-          <div className="cs-tabs" role="tablist" aria-label={t.title}>
-            {t.courses.map((c) => (
-              <a key={c.slug} href={href(`/courses/${c.slug}`)} role="tab" aria-selected={c.slug === course.slug} className={c.slug === course.slug ? 'is-on' : ''} onClick={(e) => pick(e, c.slug)}>
-                {c.title}
-              </a>
-            ))}
-          </div>
-
-          <div key={course.slug} className="cs-body">
-            <div className={`cs-lead${course.slug === 'revit' ? ' has-drawing' : ''}`}>
-              <div>
-                <Reveal as="h2" className="cs-line">
-                  {course.line}
-                </Reveal>
-                <Reveal as="p" className="cs-text" delay={0.06}>
-                  {course.text}
-                </Reveal>
-              </div>
-              {course.slug === 'revit' && (
-                <Reveal className="cs-drawing" delay={0.1}>
+        <div className="cs-packs">
+          {t.packs.map((p, i) => (
+            <Reveal as="article" key={p.slug} id={`pack-${p.slug}`} className="cs-pack" delay={0.12 + 0.12 * i}>
+              {p.slug === 'rhino' ? (
+                <Stages t={t} />
+              ) : (
+                <div className="cs-stage cs-sheet">
                   <RevitDrawing label={t.revitAria} />
-                </Reveal>
+                </div>
               )}
-            </div>
-
-            <Reveal as="h3" className="cs-h">
-              {t.linkTitle}
-            </Reveal>
-            <ol className="cs-link">
-              {course.link.map((s, i) => (
-                <Reveal as="li" key={s.t} delay={0.08 * i}>
-                  <i style={{ '--i': i }} aria-hidden="true" />
-                  <b>{s.t}</b>
-                  <p>{s.d}</p>
-                </Reveal>
-              ))}
-            </ol>
-
-            <Reveal as="h3" className="cs-h">
-              {t.modulesTitle}
-            </Reveal>
-            <div className="cs-mods">
-              {course.modules.map((m, i) => (
-                <Reveal as="article" key={m.t} delay={0.06 * (i % 2)}>
-                  <h4>{m.t}</h4>
-                  <p>{m.d}</p>
-                  <p className="cs-ai">
-                    <span>{t.aiTag}</span>
-                    {m.ai}
-                  </p>
-                </Reveal>
-              ))}
-            </div>
-
-            <div className="cs-two">
-              <div>
-                <Reveal as="h3" className="cs-h">
-                  {t.resultTitle}
-                </Reveal>
-                <Reveal as="ul" className="cs-list">
-                  {course.result.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </Reveal>
-              </div>
-              <div>
-                <Reveal as="h3" className="cs-h">
-                  {t.needTitle}
-                </Reveal>
-                <Reveal as="ul" className="cs-list is-quiet">
-                  {course.need.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </Reveal>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="cs-packs-wrap">
-          <Reveal as="h2" className="cs-line">
-            {t.packsTitle}
-          </Reveal>
-          <div className="cs-packs">
-            {t.packs.map((p, i) => (
-              <Reveal as="article" key={p.slug} className={`cs-pack${p.main ? ' is-main' : ''}`} delay={0.08 * i}>
-                <h3>{p.title}</h3>
+              <div className="cs-pack-b">
+                <h2>{p.title}</h2>
                 <p>{p.line}</p>
                 <ul>
                   {p.items.map((x) => (
                     <li key={x}>{x}</li>
                   ))}
                 </ul>
-                <a href={mail(p.title)}>
-                  {t.packCta} <Arrow />
+                <a href={`mailto:${profile.email}?subject=${encodeURIComponent(`${t.subject}: ${p.title}`)}`}>
+                  {t.cta} <Arrow />
                 </a>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        <section className="cs-end">
-          <Reveal as="h2" className="cs-line">
-            {t.ctaTitle}
-          </Reveal>
-          <Reveal as="p" className="cs-text">
-            {t.ctaText}
-          </Reveal>
-          <Reveal className="cs-end-links">
-            <a className="cs-btn" href={mail(course.title)}>
-              {t.ctaMail}
-            </a>
-            <a href={`https://instagram.com/${profile.instagram}`} target="_blank" rel="noreferrer" dir="ltr">
-              @{profile.instagram}
-            </a>
-          </Reveal>
-        </section>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal as="p" className="cs-note">
+          <span>{t.note}</span>{' '}
+          <a href={`https://instagram.com/${profile.instagram}`} target="_blank" rel="noreferrer" dir="ltr">
+            @{profile.instagram}
+          </a>
+        </Reveal>
       </div>
     </main>
   )

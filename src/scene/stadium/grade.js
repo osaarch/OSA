@@ -8,11 +8,11 @@ import { lerp, smoothstep } from '../../journey'
 // ─────────────────────────────────────────────────────────────────────────────
 const c = (hex) => new Color(hex)
 
-const SKY_H = [c('#f0d2a0'), c('#9a6a58'), c('#130c0c')]
-const SKY_Z = [c('#cfae86'), c('#3b2b36'), c('#000000')]
-const SUN = [c('#ffd9a0'), c('#e8a070'), c('#8a5a50')]
-const HEMI_SKY = [c('#f3deb8'), c('#8a6a68'), c('#2a1416')]
-const HEMI_GR = [c('#bfa27a'), c('#4a3a36'), c('#140a0a')]
+const SKY_H = [c('#f0d2a0'), c('#a98a64'), c('#0c0a07')]
+const SKY_Z = [c('#cfae86'), c('#39322a'), c('#000000')]
+const SUN = [c('#ffd9a0'), c('#e8b684'), c('#8a7058')]
+const HEMI_SKY = [c('#f3deb8'), c('#8a7862'), c('#2a221a')]
+const HEMI_GR = [c('#bfa27a'), c('#4a4034'), c('#140f09')]
 
 const tmp = new Color()
 function tri(set, dusk, night, out) {
@@ -24,11 +24,11 @@ function tri(set, dusk, night, out) {
 // NIGHT MODE — the stadium under a rainy night sky from the first frame: a moon, a black-blue
 // horizon, the bowl glowing red from within and the glazing lit sky-blue. It fades to black at
 // the end like the day grade does.
-const N_HORIZON = c('#16233b')
-const N_ZENITH = c('#03060e')
-const N_MOON = c('#9db6e6')
-const N_HEMI_SKY = c('#26365a')
-const N_HEMI_GR = c('#120d12')
+const N_HORIZON = c('#1b1d21')
+const N_ZENITH = c('#050607')
+const N_MOON = c('#c6cad2')
+const N_HEMI_SKY = c('#3a3c41')
+const N_HEMI_GR = c('#14120f')
 const tmpN = new Color()
 
 function nightBlend(u, g, nm) {
@@ -122,7 +122,7 @@ export function gradeAt(u, g, nm = 0, dm = 0) {
   tri(SKY_H, dusk, night, g.skyHorizon).multiplyScalar(live)
   tri(SKY_Z, dusk, night, g.skyZenith).multiplyScalar(live)
   g.fog.copy(g.skyHorizon).multiplyScalar(0.99)
-  g.fogDensity = lerp(0.00042, 0.00072, dusk) + night * 0.0007
+  g.fogDensity = lerp(0.0003, 0.0006, dusk) + night * 0.0007
 
   tri(SUN, dusk, night, g.sunColor)
   const sunLeft = Math.pow(1 - night, 1.3)

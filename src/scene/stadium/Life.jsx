@@ -7,18 +7,22 @@ import {
   BufferGeometry,
   CapsuleGeometry,
   Color,
+  CylinderGeometry,
   DoubleSide,
   Float32BufferAttribute,
   Group,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
+  LatheGeometry,
   Mesh,
   PlaneGeometry,
+  Points,
   RepeatWrapping,
   ShaderMaterial,
   SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
+  Vector2,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { LineSegments2 } from 'three/examples/jsm/lines/LineSegments2.js'
@@ -46,6 +50,8 @@ const PITCH_YAW = Math.atan2(-PITCH.az, PITCH.ax)
 const LIGHT = /* glsl */ `
 uniform float uTime; uniform float uCrowd; uniform float uFlood; uniform float uBlack; uniform float uNight;
 uniform vec3 uAmb; uniform vec3 uKey; uniform vec3 uFogC; uniform float uFogD;
+// the back rows of a tier sit in the shade of the one above
+float tier(float y){ return 1.0 - 0.5 * smoothstep(9.0, 15.9, y) * step(y, 17.0) - 0.5 * smoothstep(25.0, 31.8, y) * step(y, 33.4) - 0.42 * smoothstep(37.0, 41.2, y) * step(y, 43.0) - 0.45 * smoothstep(50.0, 66.0, y); }
 vec3 haze(vec3 c, float d){ float f = 1.0 - exp(-uFogD * uFogD * d * d); return mix(c, uFogC, f) * (1.0 - uBlack); }
 `
 const uniforms = (extra) => ({
@@ -62,11 +68,11 @@ const peopleVert = /* glsl */ `
 attribute vec3 iPos; attribute vec4 iRnd; attribute vec3 iCol; attribute vec3 iWalk;
 ${LIGHT}
 uniform float uWalk; uniform vec2 uCentre;
-varying vec2 vUv; varying vec3 vCol; varying float vSkin; varying float vD; varying float vH; varying float vFlash; varying float vIn; varying float vCard;
+varying vec2 vUv; varying vec3 vCol; varying float vSkin; varying float vD; varying float vH; varying float vFlash; varying float vIn; varying float vCard; varying float vOcc;
 float h1(float n){ return fract(sin(n * 91.3458) * 47453.5453); }
 void main(){
   vec3 p = iPos;
-  float seed = iRnd.x;
+  float seed = iRnd.x; vOcc = uWalk > 0.5 ? 1.0 : tier(iPos.y);
   float show = uWalk > 0.5 ? 1.0 : step(seed, uCrowd * 1.02);
   if (uWalk > 0.5) {
     float L = 26.0;
@@ -107,7 +113,7 @@ void main(){
 const peopleFrag = /* glsl */ `
 uniform sampler2D uMap;
 ${LIGHT}
-varying vec2 vUv; varying vec3 vCol; varying float vSkin; varying float vD; varying float vH; varying float vFlash; varying float vIn; varying float vCard;
+varying vec2 vUv; varying vec3 vCol; varying float vSkin; varying float vD; varying float vH; varying float vFlash; varying float vIn; varying float vCard; varying float vOcc;
 void main(){
   vec4 t = texture2D(uMap, vUv);
   t = mix(t, vec4(1.0, 0.0, 0.0, 1.0), vCard * step(0.32, vH)); // the card held up
@@ -117,13 +123,13 @@ void main(){
   vec3 skin = mix(vec3(0.50, 0.30, 0.19), vec3(0.72, 0.47, 0.32), vSkin);
   vec3 col = vCol * m.r + skin * m.g + vec3(0.03, 0.026, 0.028) * m.b * 1.4;
   float depth = mix(mix(0.30, 1.1, smoothstep(0.1, 0.85, vH)), 0.95, vCard * 0.8); // people stand in one another's shade
-  vec3 lit = col * depth * (uAmb + uKey * mix(0.75, 0.32, vIn) + vec3(1.0, 0.96, 0.9) * uFlood * mix(0.16, 0.92, vIn));
+  vec3 lit = col * depth * (uAmb + uKey * mix(0.75, 0.32, vIn) + vec3(1.0, 0.96, 0.9) * uFlood * mix(0.16, 0.92, vIn) * mix(vOcc, 1.0, 0.45 * vCard));
   lit += vec3(1.0, 0.98, 0.95) * vFlash * 3.0 * smoothstep(0.6, 0.8, vH);
   gl_FragColor = vec4(haze(lit, vD), 1.0);
   ${TAIL}
 }`
 
-function peopleMesh(atlas, pts, colourOf, { walk = false, centre = [0, 0], seed = 1 } = {}) {
+function peopleMesh(atlas, pts, colourOf, { walk = false, centre = [0, 0], seed = 1, dirOf = null } = {}) {
   const n = pts.length / 3
   const r = rng(seed)
   const base = new PlaneGeometry(1, 1)
@@ -148,7 +154,8 @@ function peopleMesh(atlas, pts, colourOf, { walk = false, centre = [0, 0], seed 
     rnd[i * 4 + 3] = card ? 7.5 : walk ? Math.floor(r() * 4) : q < 0.52 ? Math.floor(r() * 4) : 4 + Math.floor(r() * 4)
     col.set([c.r, c.g, c.b], i * 3)
     const a = r() * Math.PI * 2
-    wk.set([Math.cos(a), Math.sin(a), 0.9 + r() * 0.6], i * 3)
+    const d = dirOf ? dirOf(x, y, z, r) : null
+    wk.set(d ? [d[0], d[1], 0.9 + r() * 0.6] : [Math.cos(a), Math.sin(a), 0.9 + r() * 0.6], i * 3)
   }
   g.setAttribute('iPos', new InstancedBufferAttribute(new Float32Array(pts), 3))
   g.setAttribute('iRnd', new InstancedBufferAttribute(rnd, 4))
@@ -167,24 +174,12 @@ function peopleMesh(atlas, pts, colourOf, { walk = false, centre = [0, 0], seed 
   return mesh
 }
 
-const HOME = ['#e0101f', '#cf0d1b', '#e0101f', '#f4f2ee', '#ffffff', '#e8e6e1', '#c40c19', '#f6f4f0', '#e0101f', '#16161a', '#0b7a40', '#d40f1d', '#ffffff', '#24252b']
+// three colours, the flag's own. Neighbouring blocks of seats lean to red or to white, so the stands read as
+// a crowd that came together, not as confetti
+const REDS = ['#d40f1d', '#c40c19', '#e0101f', '#a80a15']
+const WHITES = ['#f2f0ec', '#ffffff', '#e4e1da']
+const DARKS = ['#15151a', '#22232a']
 const STREET = ['#e8e4da', '#f2efe8', '#2a2c33', '#3a4a63', '#8b7a63', '#17181c', '#b8a88c', '#6b2b2b', '#c9c2b4', '#50604f']
-
-// the flag, read back as colours: each spectator in the display holds up one point of it
-function flagSampler(img) {
-  const w = 240
-  const h = 80
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  const g = c.getContext('2d', { willReadFrequently: true })
-  g.drawImage(img, 0, 0, w, h)
-  const d = g.getImageData(0, 0, w, h).data
-  return (u, v, out) => {
-    const i = (Math.min(h - 1, Math.floor(v * h)) * w + Math.min(w - 1, Math.floor(u * w))) * 4
-    out.setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, SRGBColorSpace)
-  }
-}
 
 // ── flags on poles ───────────────────────────────────────────────────────────
 const flagVert = /* glsl */ `
@@ -259,29 +254,53 @@ function flagMesh(map, list) {
 const SHAPE = [[-49, 0], [-34, -20], [-37, -7], [-37, 7], [-34, 20], [-18, -14], [-20, 0], [-18, 14], [-3, -20], [0, 0], [-3, 20]]
 const playVert = /* glsl */ `
 attribute vec3 iPos; attribute vec4 iMove; attribute vec3 iShirt; attribute vec3 iShorts; // iMove: cos, sin, stride, seed
-attribute vec2 aPart; // x: 0 skin 1 shirt 2 shorts 3 hair 4 socks · y: swing (−1 / 1 legs, −2 / 2 arms)
+attribute vec3 aPart; // x: 0 skin 1 shirt 2 shorts 3 hair 4 socks 5 boots · y: ±1 legs, ±2 arms · z: below the knee / elbow
 ${LIGHT}
 varying vec3 vN; varying vec3 vC; varying float vD;
+void turn(inout vec3 p, inout vec3 n, float a, float piv){
+  float c = cos(a), s = sin(a); float y = p.y - piv;
+  p = vec3(p.x * c - y * s, piv + p.x * s + y * c, p.z); n = vec3(n.x * c - n.y * s, n.x * s + n.y * c, n.z);
+}
 void main(){
   vec3 p = position; vec3 n = normal;
-  float run = iMove.z; float ph = uTime * 9.0 * (0.55 + 0.45 * run) + iMove.w * 40.0;
-  float a = 0.0; float piv = 0.0;
-  if (abs(aPart.y) > 0.5) {
-    bool leg = abs(aPart.y) < 1.5;
-    a = sin(ph) * sign(aPart.y) * (leg ? 0.85 : -0.7) * run; piv = leg ? 0.92 : 1.42;
-    float c = cos(a), s = sin(a);
-    float y = p.y - piv; p = vec3(p.x * c - y * s, piv + p.x * s + y * c, p.z); n = vec3(n.x * c - n.y * s, n.x * s + n.y * c, n.z);
+  float run = iMove.z; float ph = uTime * 8.6 * (0.5 + 0.5 * run) + iMove.w * 40.0;
+  float sg = sign(aPart.y);
+  if (abs(aPart.y) > 1.5) {
+    if (aPart.z > 0.5) turn(p, n, 0.35 + 1.15 * run, 1.17);
+    turn(p, n, sin(ph) * -sg * 0.85 * run + 0.04, 1.44);
+  } else if (abs(aPart.y) > 0.5) {
+    if (aPart.z > 0.5) turn(p, n, -(0.12 + 1.35 * max(0.0, cos(ph) * sg)) * run, 0.5);
+    turn(p, n, sin(ph) * sg * 0.78 * run + 0.10 * run, 0.93);
+  } else {
+    turn(p, n, -0.17 * run, 0.93); // leaning into the run
+    p.z += sin(ph) * 0.02 * run;
   }
-  p.x += (p.y - 0.9) * 0.16 * run * step(0.9, p.y); // leaning into the run
-  p.y += abs(cos(ph)) * 0.06 * run;
-  p *= 1.22; // a touch larger than life, so the game can be read from the stands
+  p.y += abs(sin(ph)) * 0.075 * run - 0.02 * run;
+  p *= 1.16;
   vec3 w = vec3(p.x * iMove.x - p.z * iMove.y, p.y, p.x * iMove.y + p.z * iMove.x) + iPos;
   vN = vec3(n.x * iMove.x - n.z * iMove.y, n.y, n.x * iMove.y + n.z * iMove.x);
   float k = aPart.x;
-  vC = k < 0.5 ? vec3(0.58, 0.36, 0.23) : k < 1.5 ? iShirt : k < 2.5 ? iShorts : k < 3.5 ? vec3(0.03) : iShirt * 0.9;
+  vec3 skin = mix(vec3(0.42, 0.25, 0.16), vec3(0.66, 0.43, 0.30), iMove.w);
+  vC = k < 0.5 ? skin : k < 1.5 ? iShirt * (0.93 + 0.07 * step(0.0, sin(position.z * 60.0))) : k < 2.5 ? iShorts : k < 3.5 ? vec3(0.025, 0.02, 0.018) : k < 4.5 ? iShirt * 0.95 : vec3(0.05);
   vec4 mv = viewMatrix * vec4(w, 1.0); vD = -mv.z;
   gl_Position = projectionMatrix * mv;
 }`
+// under four banks of lamps everyone on the grass throws four faint shadows
+const shadeVert = /* glsl */ `
+attribute vec3 iPos; attribute vec4 iMove; attribute float aDir;
+${LIGHT}
+varying vec2 vUv; varying float vD;
+void main(){
+  float a = 0.62 + aDir * 1.5708; vec2 d = vec2(cos(a), sin(a));
+  vec2 q = d * (position.x * 2.1 - 0.12) + vec2(-d.y, d.x) * position.y * (0.42 + 0.25 * position.x);
+  vUv = vec2(position.x, position.y); vec4 mv = viewMatrix * vec4(iPos.x + q.x, iPos.y + 0.035, iPos.z + q.y, 1.0); vD = -mv.z;
+  gl_Position = projectionMatrix * mv;
+}`
+const shadeFrag = /* glsl */ `
+${LIGHT}
+varying vec2 vUv; varying float vD;
+void main(){ float a = (1.0 - smoothstep(0.2, 0.5, abs(vUv.y))) * (1.0 - smoothstep(0.35, 1.0, vUv.x)) * smoothstep(0.0, 0.05, vUv.x);
+  gl_FragColor = vec4(0.0, 0.008, 0.0, a * 0.42 * (1.0 - uBlack)); }`
 const playFrag = /* glsl */ `
 ${LIGHT}
 varying vec3 vN; varying vec3 vC; varying float vD;
@@ -294,28 +313,37 @@ void main(){
 }`
 function playerGeometry() {
   const parts = []
-  const add = (g, part, swing, x, y, z, sx = 1, sy = 1, sz = 1) => {
+  const add = (g, part, swing, low, x, y, z, sx = 1, sy = 1, sz = 1) => {
     g = g.index ? g.toNonIndexed() : g
     g.scale(sx, sy, sz)
+    g.computeVertexNormals()
     g.translate(x, y, z)
     const n = g.attributes.position.count
-    const a = new Float32Array(n * 2)
-    for (let i = 0; i < n; i++) a.set([part, swing], i * 2)
-    g.setAttribute('aPart', new Float32BufferAttribute(a, 2))
+    const a = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) a.set([part, swing, low], i * 3)
+    g.setAttribute('aPart', new Float32BufferAttribute(a, 3))
     g.deleteAttribute('uv')
     parts.push(g)
   }
-  add(new CapsuleGeometry(0.17, 0.36, 3, 8), 1, 0, 0, 1.24, 0, 0.8, 1, 1.25)
-  add(new CapsuleGeometry(0.17, 0.12, 2, 8), 2, 0, 0, 0.92, 0, 0.85, 0.8, 1.15)
-  add(new SphereGeometry(0.115, 10, 8), 0, 0, 0.01, 1.68, 0, 1, 1.15, 0.95)
-  add(new SphereGeometry(0.122, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.45), 3, 0, -0.01, 1.7, 0, 1, 1.1, 1)
+  // a body turned on a profile: hips, waist, chest, shoulders, flattened front to back
+  const lathe = (pts) => new LatheGeometry(pts.map(([x, y]) => new Vector2(x, y)), 14)
+  add(lathe([[0.13, 0.96], [0.155, 1.0], [0.148, 1.12], [0.17, 1.28], [0.195, 1.4], [0.185, 1.47], [0.1, 1.525], [0.055, 1.54]]), 1, 0, 0, 0, 0, 0, 0.66, 1, 1.05)
+  add(lathe([[0.0, 0.84], [0.15, 0.85], [0.172, 0.93], [0.158, 1.02], [0.0, 1.03]]), 2, 0, 0, 0, 0, 0, 0.78, 1, 1.02)
+  add(new CapsuleGeometry(0.048, 0.07, 2, 8), 0, 0, 0, 0.005, 1.555, 0)
+  add(new SphereGeometry(0.098, 14, 12), 0, 0, 0, 0.02, 1.68, 0, 1.04, 1.24, 0.86)
+  add(new SphereGeometry(0.104, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), 3, 0, 0, 0.008, 1.695, 0, 1.06, 1.16, 0.9)
   for (const s of [-1, 1]) {
-    add(new CapsuleGeometry(0.085, 0.22, 2, 7), 2, s, 0, 0.74, s * 0.1)
-    add(new CapsuleGeometry(0.062, 0.2, 2, 7), 0, s, 0, 0.5, s * 0.1)
-    add(new CapsuleGeometry(0.058, 0.26, 2, 7), 4, s, 0, 0.24, s * 0.1)
-    add(new BoxGeometry(0.24, 0.07, 0.09), 3, s, 0.05, 0.05, s * 0.1)
-    add(new CapsuleGeometry(0.056, 0.2, 2, 6), 1, s * 2, 0, 1.36, s * 0.25)
-    add(new CapsuleGeometry(0.043, 0.24, 2, 6), 0, s * 2, 0.04, 1.08, s * 0.27)
+    add(new CylinderGeometry(0.098, 0.112, 0.3, 10), 2, s, 0, 0, 0.78, s * 0.093)
+    add(new CylinderGeometry(0.07, 0.054, 0.2, 9), 0, s, 0, 0, 0.58, s * 0.092)
+    add(new SphereGeometry(0.056, 8, 6), 0, s, 0, 0.004, 0.49, s * 0.092)
+    add(new CylinderGeometry(0.052, 0.062, 0.16, 9), 4, s, 1, 0, 0.4, s * 0.092)
+    add(new CylinderGeometry(0.062, 0.038, 0.24, 9), 4, s, 1, 0, 0.2, s * 0.092)
+    add(new CapsuleGeometry(0.043, 0.15, 3, 8).rotateZ(Math.PI / 2), 5, s, 1, 0.055, 0.05, s * 0.092, 1, 0.85, 1)
+    add(new SphereGeometry(0.075, 10, 8), 1, s * 2, 0, 0, 1.43, s * 0.2)
+    add(new CylinderGeometry(0.066, 0.062, 0.2, 9), 1, s * 2, 0, 0, 1.33, s * 0.232)
+    add(new CylinderGeometry(0.043, 0.038, 0.1, 8), 0, s * 2, 0, 0, 1.2, s * 0.238)
+    add(new CylinderGeometry(0.038, 0.028, 0.23, 8), 0, s * 2, 1, 0, 1.05, s * 0.238)
+    add(new SphereGeometry(0.038, 8, 6), 0, s * 2, 1, 0, 0.91, s * 0.238, 0.9, 1.25, 0.6)
   }
   return mergeGeometries(parts)
 }
@@ -349,7 +377,7 @@ function playerAt(i, t) {
   let z = hz + Math.cos(t * (0.45 + hash(i + 40) * 0.4) + i * 1.1) * wob
   const d = Math.hypot(bl[0] - x, bl[1] - z)
   if (!keeper && d < 16) {
-    const k = (1 - d / 16) * 0.75
+    const k = Math.max((1 - d / 16) * 0.5, 0.96 * Math.exp((-d * d) / 70))
     x += (bl[0] - x) * k
     z += (bl[1] - z) * k
   }
@@ -388,6 +416,25 @@ function teams() {
   }))
   ball.frustumCulled = false
   mesh.add(ball)
+  const sg = new InstancedBufferGeometry()
+  const sp = []
+  const sd = []
+  const si = []
+  for (let k = 0; k < 4; k++) {
+    sp.push(0, -0.5, 0, 1, -0.5, 0, 1, 0.5, 0, 0, 0.5, 0)
+    sd.push(k, k, k, k)
+    si.push(k * 4, k * 4 + 1, k * 4 + 2, k * 4, k * 4 + 2, k * 4 + 3)
+  }
+  sg.setAttribute('position', new Float32BufferAttribute(sp, 3))
+  sg.setAttribute('aDir', new Float32BufferAttribute(sd, 1))
+  sg.setIndex(si)
+  sg.setAttribute('iPos', pos)
+  sg.setAttribute('iMove', mov)
+  sg.instanceCount = N
+  const shade = new Mesh(sg, new ShaderMaterial({ vertexShader: shadeVert, fragmentShader: shadeFrag, uniforms: uniforms({}), transparent: true, depthWrite: false, side: DoubleSide }))
+  shade.frustumCulled = false
+  shade.renderOrder = 1
+  mesh.add(shade)
   const update = (t) => {
     t += 40
     for (let i = 0; i < N; i++) {
@@ -510,6 +557,81 @@ function halo() {
   return q
 }
 
+// The great flag. It lies over the heads of a whole block, from the back of the third tier to the front of the
+// first, so it follows the slope of the stands; hands under it keep it moving.
+function tifo(bowl, map, th, half) {
+  const rows = []
+  for (let y = 8; y <= 46; y += 2) {
+    const ring = rowEdge(bowl, y - 0.9, y + 0.9, 360)
+    rows.push([y, ring && ring.map((p) => Math.hypot(p[0], p[1]))])
+  }
+  const radius = (y, a) => {
+    const k = Math.max(0, Math.min(rows.length - 1.001, (y - 8) / 2))
+    const i = Math.floor(k)
+    const at = (q) => q && q[1] && q[1][((Math.floor(((a + Math.PI) / (Math.PI * 2)) * 360) % 360) + 360) % 360]
+    const p = at(rows[i])
+    const q = at(rows[i + 1])
+    return p && q ? p + (q - p) * (k - i) : p || q || 90
+  }
+  const NX = 72
+  const NY = 40
+  const h = []
+  for (let j = 0; j <= NY; j++) {
+    const y = 46 - (38 * j) / NY
+    // the cloth is pulled taut between the tiers: the mean of the slope, never behind the front of a row
+    let r = 0
+    for (let q = -3; q <= 3; q++) r += radius(y, th + q * 0.09) / 7
+    h.push([y, r])
+  }
+  for (let pass = 0; pass < 5; pass++) for (let j = 1; j < NY; j++) h[j] = [h[j][0], (h[j - 1][1] + h[j][1] * 2 + h[j + 1][1]) / 4]
+  const g = new PlaneGeometry(1, 1, NX, NY)
+  const p = g.attributes.position
+  const wide = Math.sin(half) * h[NY >> 1][1]
+  const ca = Math.cos(th)
+  const sa = Math.sin(th)
+  for (let j = 0; j <= NY; j++)
+    for (let i = 0; i <= NX; i++) {
+      const s = (i / NX) * 2 - 1
+      const [y, r] = h[j]
+      const x = s * wide
+      const d = r - 2.4 - (r - Math.sqrt(Math.max(0, r * r - x * x))) * 0.35 // a little of the curve of the stand
+      // seen from the pitch the hoist is on the left
+      p.setXYZ(j * (NX + 1) + i, ca * d - sa * x, y + 3.4, sa * d + ca * x)
+    }
+  g.computeVertexNormals()
+  const m = new Mesh(g, new ShaderMaterial({
+    side: DoubleSide,
+    uniforms: uniforms({ uMap: { value: map } }),
+    vertexShader: `${LIGHT} varying vec2 vUv; varying float vD; varying float vS; void main(){ vUv = uv; vec3 p = position; float a = uv.x * 21.0 - uTime * 1.5 + sin(uv.y * 9.0 + uTime * 0.7) * 1.2; float b = uv.y * 17.0 + uTime * 1.1 + uv.x * 5.0; p.y += (sin(a) * 0.34 + sin(b) * 0.26); vS = 0.93 + 0.10 * cos(a) + 0.07 * cos(b); vec4 mv = modelViewMatrix * vec4(p, 1.0); vD = -mv.z; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `${LIGHT} uniform sampler2D uMap; varying vec2 vUv; varying float vD; varying float vS; void main(){ vec3 c = max(texture2D(uMap, vUv).rgb, vec3(0.012)) * vS; gl_FragColor = vec4(haze(c * (uAmb + uKey * 0.6 + vec3(1.0, 0.97, 0.92) * uFlood * 0.86), vD), 1.0); ${TAIL} }`,
+  }))
+  m.frustumCulled = false
+  m.visible = true
+  m.name = 'tifo'
+  return m
+}
+
+// banks of lamps along the edge of the open roof
+function lamps(edges) {
+  const p = []
+  for (let i = 0; i < edges.length; i += 6) {
+    const [x0, y0, z0, x1, y1, z1] = edges.slice(i, i + 6)
+    if (Math.hypot((x0 + x1) / 2, (z0 + z1) / 2) > 128 || y0 < 52) continue
+    const n = Math.floor(Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 5)
+    for (let k = 1; k < n; k++) p.push(x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n - 0.5, z0 + ((z1 - z0) * k) / n)
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(p, 3))
+  const m = new Points(g, new ShaderMaterial({
+    uniforms: uniforms({ uPx: SU.uPx }), transparent: true, depthWrite: false, blending: AdditiveBlending,
+    vertexShader: `${LIGHT} uniform float uPx; varying float vA; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(uPx * 3.4 / -mv.z, 1.5, 90.0); vec3 look = normalize(cameraPosition - position); vA = uFlood * smoothstep(-0.05, 0.25, -look.y + 0.12) * (1.0 - uBlack); }`,
+    fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - r), 3.0) * 1.1 + smoothstep(0.24, 0.1, r) * 2.4; gl_FragColor = vec4(vec3(1.0, 0.94, 0.84) * a * vA, 1.0); ${TAIL} }`,
+  }))
+  m.frustumCulled = false
+  m.renderOrder = 6
+  return m
+}
+
 export default function Life({ model, onReady }) {
   const { size } = useThree()
   const [group, setGroup] = useState(null)
@@ -529,27 +651,24 @@ export default function Life({ model, onReady }) {
       const words = ribbonTexture()
       const g = new Group()
       g.name = 'life'
-      const sample = flagSampler(flag.image)
 
       // the stands. The level treads between the tiers are walkways: only a few people there
       const slab = (y) => (y > 15.7 && y < 18.8) || (y > 31.5 && y < 34.7) || (y > 40.9 && y < 44.1) || (y > 55.6 && y < 56.7)
+      // the great flag: one cloth drawn over the middle of the long stand, square to the halfway line
+      const TH = 1.306 // the middle of the long stand, square to the halfway line
+      const HALF = 0.40
+      const under = (x, y, z) => {
+        const d = Math.atan2(z, x) - TH
+        return Math.abs(d) < HALF - 0.008 && y > 8.5 && y < 46.5
+      }
       const r0 = rng(5)
-      const seats = scatter(by.bowl, { density: COARSE ? 0.55 : 1.25, gap: COARSE ? 0.85 : 0.62, seed: 3, accept: (x, y) => y > 0.9 && (!slab(y) || r0() < 0.16) })
-      // the flag of cards: a wide field of the lower and middle stands, facing the camera as it comes in
-      const TH = 1.9
-      const HALF = 0.5
+      const seats = scatter(by.bowl, { density: COARSE ? 0.55 : 1.25, gap: COARSE ? 0.85 : 0.62, seed: 3, accept: (x, y, z) => y > 0.9 && !under(x, y, z) && (!slab(y) || r0() < 0.16) })
       const paint = (x, y, z, r, c) => {
-        let d = Math.atan2(z, x) - TH
-        if (d > Math.PI) d -= Math.PI * 2
-        if (d < -Math.PI) d += Math.PI * 2
-        // one stripe to a tier: red above, white with the words in the middle, black below
-        const v = y > 34.7 && y < 52 ? ((52 - y) / 17.3) * 0.33 : y > 18.7 && y < 31.4 ? 0.34 + ((31.4 - y) / 12.7) * 0.32 : y > 5 && y < 15.7 ? 0.67 + ((15.7 - y) / 10.7) * 0.32 : -1
-        if (Math.abs(d) < HALF && v >= 0) {
-          sample(0.5 + d / (2 * HALF), v, c)
-          return true
-        }
-        c.set(HOME[Math.floor(r() * HOME.length)])
-        const k = 0.8 + r() * 0.25
+        const block = hash(Math.floor((Math.atan2(z, x) + 4) * 5.2) * 7 + (y > 18 ? 3 : 0) + (y > 34 ? 5 : 0) + (y > 43.5 ? 11 : 0))
+        const q = r()
+        const set = q < 0.13 ? DARKS : q < 0.13 + (block > 0.42 ? 0.72 : 0.24) ? REDS : WHITES
+        c.set(set[Math.floor(r() * set.length)])
+        const k = 0.78 + r() * 0.25
         c.multiplyScalar(k)
         return false
       }
@@ -567,12 +686,38 @@ export default function Life({ model, onReady }) {
       const walk = []
       if (by.stone) walk.push(...scatter(by.stone, { density: 0.02, gap: 1.6, seed: 11, accept: out }))
       if (by.paving) walk.push(...scatter(by.paving, { density: 0.02, gap: 1.6, seed: 12, accept: out }))
-      const cap = (COARSE ? 1200 : 3200) * 3
+      const cap = (COARSE ? 1200 : 3400) * 3
       const every = Math.max(1, Math.ceil(walk.length / cap))
       const some = []
       for (let i = 0; i < walk.length / 3; i += every) some.push(walk[i * 3], walk[i * 3 + 1], walk[i * 3 + 2])
-      g.add(peopleMesh(atlas, some, (x, y, z, r, c) => void c.set(STREET[Math.floor(r() * STREET.length)]), { walk: true, seed: 10 }))
+      g.add(peopleMesh(atlas, some, (x, y, z, r, c) => void c.set(STREET[Math.floor(r() * STREET.length)]), {
+        walk: true, seed: 10,
+        dirOf: (x, y, z, q) => {
+          if (q() > 0.74) return null
+          const a = Math.atan2(-z, -x) + (q() - 0.5) * 0.5
+          return [Math.cos(a), Math.sin(a)]
+        },
+      }))
+      // the queues at the gates: close to the doors, all going in
+      const gate = []
+      for (const k of ['stone', 'paving', 'ground']) if (by[k]) gate.push(...scatter(by[k], { density: 0.16, gap: 0.9, seed: 14, accept: (x, y, z) => { const d = Math.hypot(x, z); return d > 168 && d < 236 && y > -3 && hash(Math.floor(Math.atan2(z, x) * 9) + 2) > 0.5 } }))
+      g.add(peopleMesh(atlas, gate.slice(0, (COARSE ? 1000 : 3600) * 3), (x, y, z, q, c) => { const set = q() < 0.4 ? REDS : q() < 0.6 ? WHITES : STREET; c.set(set[Math.floor(q() * set.length)]) }, {
+        walk: true, seed: 15, dirOf: (x, y, z) => { const d = Math.hypot(x, z); return [-x / d, -z / d] },
+      }))
+      // inside: people still finding their seats along the walkways, and the staff round the pitch
+      const aisle = scatter(by.bowl, { density: 0.12, gap: 1, seed: 16, accept: (x, y) => (y > 15.7 && y < 16.2) || (y > 31.6 && y < 32.1) || (y > 41 && y < 41.5) })
+      g.add(peopleMesh(atlas, aisle, paint, { walk: true, seed: 17, dirOf: (x, y, z, q) => { const d = Math.hypot(x, z) * (q() > 0.5 ? 1 : -1); return [-z / d, x / d] } }))
+      const staff = []
+      const q0 = rng(18)
+      for (let i = 0; i < 120; i++) {
+        const longSide = q0() < 0.6
+        const e = q0() < 0.5 ? -1 : 1
+        const [x, z] = longSide ? toWorld((q0() - 0.5) * 112, e * (40.5 + q0() * 1.8)) : toWorld(e * (60.5 + q0() * 2.5), (q0() - 0.5) * 70)
+        staff.push(x, PITCH.y, z)
+      }
+      g.add(peopleMesh(atlas, staff, (x, y, z, q, c) => void c.set(q() < 0.35 ? '#e8b51c' : DARKS[Math.floor(q() * 2)]), { seed: 19 }))
 
+      g.add(tifo(by.bowl, flag, TH, HALF))
       // flags
       const r = rng(21)
       const list = []
@@ -614,7 +759,7 @@ export default function Life({ model, onReady }) {
         const lm = new LineMaterial({ color: 0xffffff, linewidth: 0.55, worldUnits: true, transparent: true, depthWrite: false, fog: false })
         const ls = new LineSegments2(lg, lm)
         ls.frustumCulled = false
-        g.add(ls)
+        g.add(ls, lamps(edges))
         setLines(lm)
         SU.lines = lm
       }

@@ -28,7 +28,7 @@ export default function Menu({ view, onNavigate }) {
                 onNavigate(it.path)
               }}
             >
-              <span className={`word${it.word === 'OSA' ? ' has-damma' : ''}`} aria-hidden="true">
+              <span className={`word w-${it.view}${it.word === 'OSA' ? ' has-damma' : ''}`} aria-hidden="true">
                 {[...it.word].map((ch, i) => {
                   const mark = it.word === 'OSA' && i === 0 // the O of OSA carries the damma
                   return (

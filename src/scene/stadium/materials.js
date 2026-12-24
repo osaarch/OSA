@@ -1,4 +1,4 @@
-import { Color, DoubleSide, MeshStandardMaterial, Vector3 } from 'three'
+import { Color, DoubleSide, Matrix4, MeshStandardMaterial, Vector3 } from 'three'
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  THE MATERIALS OF AL-RAFIDAIN STADIUM
@@ -27,6 +27,10 @@ export const SU = {
   uKey: { value: new Color('#888888') },
   uFogC: { value: new Color('#000000') },
   uFogD: { value: 0 },
+  uPx: { value: 800 },
+  uRefl: { value: null }, // the mirrored world, drawn for the river
+  uReflM: { value: new Matrix4() },
+  uReflOn: { value: 0 },
   uHaloC: { value: new Color('#ffd9a8') },
   life: null, // moves the players
   lines: null, // the light lines under the roof
@@ -34,7 +38,7 @@ export const SU = {
 
 const NOISE = /* glsl */ `
 varying vec3 vWP;
-uniform float uTime; uniform float uNight; uniform float uCrowd; uniform float uBlack; uniform float uDark; uniform float uAmber; uniform float uReach; uniform float uFlood;
+uniform float uTime; uniform float uNight; uniform float uCrowd; uniform float uBlack; uniform float uDark; uniform float uAmber; uniform float uReach; uniform float uFlood; uniform sampler2D uRefl; uniform mat4 uReflM; uniform float uReflOn;
 uniform vec3 uRed; uniform vec3 uSkyH; uniform vec3 uSkyZ;
 
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -109,8 +113,9 @@ function patch(mat, { pars = '', body = '', emissive = '', keep = 0, flood = 0, 
           vec2 hc = in1 > 0.0 ? -normalize(vWP.xz + 1e-3) : -normalize(vWP.xz - vec2(-547.1, 23.7) + 1e-3);
           float face = 0.34 + 0.5 * max(nW.y, 0.0) + 0.34 * max(dot(nW.xz, hc), 0.0);
           float under = max(-nW.y, 0.0);
+          in1 = max(in1, step(0.35, under) * (1.0 - smoothstep(196.0, 222.0, length(vWP.xz))));
           face *= mix(1.0, ${skyward.toFixed(1)}, smoothstep(0.1, 0.4, nW.y)); // the tops of the roof stay in the dark
-          vec3 tone = mix(vec3(1.0, 0.97, 0.92) * face, vec3(1.0, 0.72, 0.44) * (0.30 + 0.25 * under), step(0.35, under));
+          vec3 tone = mix(vec3(1.0, 0.97, 0.92) * face, vec3(1.0, 0.86, 0.70) * (0.24 + 0.22 * under), step(0.35, under));
           fl = diffuseColor.rgb * tone * uFlood * max(in1, in2) * ${flood.toFixed(2)};
         }`
             : ''
@@ -164,6 +169,8 @@ function clay() {
       // hairline cracks
       float cr = 1.0 - smoothstep(0.0, 0.035, abs(fbm1(vWP.xz * 0.35 + vWP.y * 0.2) - 0.5));
       col *= 1.0 - 0.3 * cr * fade;
+      // the undersides over the stands are smooth, pale plaster
+      col = mix(col, vec3(0.44, 0.40, 0.35) * (0.9 + 0.2 * hgt), smoothstep(0.3, 0.6, -nW.y));
       diffuseColor.rgb = col;
       roughnessFactor = 0.97;
 
@@ -199,8 +206,10 @@ function bowl(cx = 0, cz = 0, name = 'bowl') {
       // from far away a figure is less than a pixel: the full stand then has the mean colour of its crowd,
       // broken up by a fine grain
       float far = smoothstep(240.0, 900.0, camD) * uCrowd * top;
-      vec3 mean = mix(vec3(0.50, 0.10, 0.10), vec3(0.72, 0.66, 0.62), step(0.5, h21(floor(bp / 1.6))));
+      vec3 mean = mix(vec3(0.52, 0.045, 0.05), vec3(0.70, 0.66, 0.62), step(0.5, h21(floor(bp / 1.6))));
       col = mix(col, mean, far * 0.8);
+      float yy = vWP.y;
+      col *= 1.0 - 0.5 * smoothstep(9.0, 15.9, yy) * step(yy, 17.0) - 0.5 * smoothstep(25.0, 31.8, yy) * step(yy, 33.4) - 0.42 * smoothstep(37.0, 41.2, yy) * step(yy, 43.0) - 0.4 * smoothstep(50.0, 66.0, yy);
       diffuseColor.rgb = col;
       roughnessFactor = 0.9;
       glow = uRed * uNight * 0.035 * (0.4 + 0.6 * rows);
@@ -383,23 +392,39 @@ function paving() {
 function water() {
   return patch(base('water', { roughness: 0.07 }), {
     body: /* glsl */ `
-      // small moving ripples bend the normal
-      vec2 q = vWP.xz * 0.22 + vec2(uTime * 0.05, uTime * 0.03);
-      vec3 r1 = fbmd(q); vec3 r2 = fbmd(q * 2.3 - uTime * 0.04);
-      vec3 gw = vec3(r1.y + r2.y, 0.0, r1.z + r2.z) * 0.22;
-      float fade = 1.0 - smoothstep(60.0, 500.0, camD);
-      normal = normalize((viewMatrix * vec4(bumpN(vec3(0.0, 1.0, 0.0), gw, 0.5 * fade), 0.0)).xyz);
-      nW = inverseTransformDirection(normal, viewMatrix);
-      diffuseColor.rgb = vec3(0.045, 0.055, 0.05);
-      roughnessFactor = 0.06;
-      vec3 V = normalize(vViewPosition);
-      float fres = pow(1.0 - clamp(dot(normal, V), 0.0, 1.0), 3.5);
-      vec3 refl = mix(uSkyH, uSkyZ, 0.35);
-      float near = exp(-pow(length(vWP.xz) / 380.0, 2.0));
-      float streak = 0.55 + 0.9 * (r1.x * 0.6 + r2.x * 0.4);
-      glow = refl * (0.06 + 0.85 * fres) + uRed * uNight * near * near * 0.30 * streak * (0.3 + fres);
+      // two sets of ripples crossing each other, and a slow swell that can still be read from far away
+      vec2 q = vWP.xz * 0.20 + vec2(uTime * 0.10, uTime * 0.06);
+      vec3 r1 = fbmd(q); vec3 r2 = fbmd(q * 2.6 - uTime * 0.13);
+      vec3 r3 = noised(vWP.xz * vec2(0.035, 0.06) + uTime * 0.05);
+      float nearW = 1.0 - smoothstep(80.0, 700.0, camD);
+      vec2 sl = (r1.yz * 0.6 + r2.yz * 0.55) * nearW + r3.yz * 0.35;
+      vec3 wn = normalize(vec3(-sl.x * 0.11, 1.0, -sl.y * 0.11));
+      normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
+      nW = wn;
+      vec3 V = normalize(cameraPosition - vWP);
+      float fres = 0.03 + 0.97 * pow(1.0 - clamp(dot(wn, V), 0.0, 1.0), 5.0);
+      float lum = clamp(dot(uSkyH, vec3(0.33)) * 1.6, 0.0, 1.0);
+      vec3 deep = mix(vec3(0.006, 0.010, 0.012), vec3(0.030, 0.105, 0.108), lum); // clear, green-blue river water by day
+      diffuseColor.rgb = deep * 0.5;
+      roughnessFactor = 0.12;
+      // the real reflection: the world drawn upside down, broken up by the ripples
+      vec4 rp = uReflM * vec4(vWP, 1.0);
+      vec2 ru = rp.xy / rp.w + sl * vec2(0.020, 0.045) / (1.0 + camD / 260.0);
+      float st = 0.010;
+      vec3 mir = (texture2D(uRefl, ru).rgb * 2.0 + texture2D(uRefl, ru + vec2(0.0, st)).rgb + texture2D(uRefl, ru - vec2(0.0, st)).rgb) * 0.25;
+      vec3 R = reflect(-V, wn);
+      vec3 plain = mix(uSkyH, uSkyZ, clamp(R.y * 1.6, 0.0, 1.0));
+      vec3 refl = mix(plain, mir, uReflOn);
+      // the lit bowl laid on the water as a long, broken track of light
+      vec3 toL = normalize(vec3(0.0, 85.0, 0.0) - vWP);
+      float tr = pow(max(dot(normalize(vec3(R.x, R.y * 0.55, R.z)), normalize(vec3(toL.x, toL.y * 0.55, toL.z))), 0.0), 90.0);
+      float glint = smoothstep(0.55, 0.95, r2.x * 0.6 + r1.x * 0.6) * nearW + 0.4;
+      vec3 track = vec3(1.0, 0.72, 0.42) * tr * glint * uFlood * 2.2 * (1.0 - lum);
+      // a thin line of light on the crests, so the surface is always seen to be water
+      float crest = smoothstep(0.62, 0.86, r1.x * 0.55 + r2.x * 0.55) * nearW;
+      glow = refl * clamp(fres * 1.15 + mix(0.34, 0.06, lum), 0.0, 1.0) + deep * mix(0.5, 0.85, lum) + track + (uSkyH * 0.25 + vec3(0.030, 0.027, 0.023)) * crest * 0.5;
     `,
-    keep: 0.35, // in the dark theme the river keeps a little of the glazing's reflection
+    keep: 1,
   })
 }
 
