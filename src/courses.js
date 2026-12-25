@@ -12,9 +12,8 @@ const en = {
   make: 'What you will make',
   price: 'Price: soon',
   contact: 'Write to me directly. I will send you the price and the dates first.',
-  ways: { email: 'Email', instagram: 'Instagram', linkedin: 'LinkedIn' },
-  subject: 'Course',
-  hello: (p) => `Hello Osama,\n\nI would like the ${p} package.\n`,
+  ways: { whatsapp: 'WhatsApp', instagram: 'Instagram' },
+  hello: (p) => `Hello Osama, I would like the ${p} package.`,
   packs: [
     {
       slug: 'rhino',
@@ -56,9 +55,8 @@ const ar = {
   make: 'ما ستنتجه',
   price: 'السعر: قريباً',
   contact: 'راسلني مباشرة، وأرسل لك السعر والمواعيد أولاً.',
-  ways: { email: 'الإيميل', instagram: 'إنستغرام', linkedin: 'لينكدإن' },
-  subject: 'كورس',
-  hello: (p) => `مرحباً أسامة،\n\nأريد باقة ${p}.\n`,
+  ways: { whatsapp: 'واتساب', instagram: 'إنستغرام' },
+  hello: (p) => `مرحباً أسامة، أريد باقة ${p}.`,
   packs: [
     {
       slug: 'rhino',

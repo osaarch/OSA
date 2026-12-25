@@ -22,7 +22,7 @@ import { LineMaterial } from 'three/examples/jsm/lines/LineMaterial.js'
 import { SU } from './materials'
 import { COARSE, flatFrag, flatVert, hash, LIGHT, PITCH, PITCH_YAW, TAIL, toWorld, uniforms } from './shared'
 import { teams } from './Match'
-import { associationTexture, cards, honourGuard, inFlag, ledGlow, MASTS, show } from './Show'
+import { associationTexture, cards, honourGuard, ledGlow, MASTS, show, slope, STRIPE } from './Show'
 import { peopleAtlas, rng, roofEdges, scatter } from './lifeData'
 import flagUrl from '../../assets/stadium/flag-iraq.webp'
 
@@ -290,24 +290,35 @@ export default function Life({ model, onReady }) {
       // the stands. The level treads between the tiers are walkways: only a few people there
       const slab = (y) => (y > 15.7 && y < 18.8) || (y > 31.5 && y < 34.7) || (y > 40.9 && y < 44.1) || (y > 55.6 && y < 56.7)
       const r0 = rng(5)
-      const seats = scatter(by.bowl, { density: COARSE ? 0.55 : 1.25, gap: COARSE ? 0.85 : 0.62, seed: 3, accept: (x, y, z) => y > 0.9 && !inFlag(x, y, z) && (!slab(y) || r0() < 0.16) })
-      // the long stand on the halfway line: everyone there holds one card of the flag
-      const flagSeats = scatter(by.bowl, { density: COARSE ? 0.5 : 1.1, gap: COARSE ? 0.9 : 0.62, seed: 23, accept: (x, y, z) => inFlag(x, y, z) && !(y > 15.9 && y < 18.6) && !(y > 31.8 && y < 34.5) && !(y > 41.2 && y < 43.9) })
+      const seats = scatter(by.bowl, { density: COARSE ? 0.5 : 1.0, gap: COARSE ? 0.9 : 0.66, seed: 3, accept: (x, y, z) => y > 0.9 && (!slab(y) || r0() < 0.12) })
+      const mix = (sets, r, c) => {
+        const set = sets[r() < 0.86 ? 0 : 1]
+        c.set(set[Math.floor(r() * set.length)]).multiplyScalar(0.8 + r() * 0.24)
+      }
+      const crowd = (x, y, z, r, c) => mix(r() < 0.5 ? [REDS, DARKS] : [WHITES, DARKS], r, c)
+      // the whole house is the flag: black below, white in the middle, red on top
       const paint = (x, y, z, r, c) => {
-        const block = hash(Math.floor((Math.atan2(z, x) + 4) * 5.2) * 7 + (y > 18 ? 3 : 0) + (y > 34 ? 5 : 0) + (y > 43.5 ? 11 : 0))
-        const q = r()
-        if (block < 0 || (Math.hypot(x + 128, z - 34) < 46 && q < 0.86)) return void c.set(q < 0.5 ? '#74b7e6' : '#f4f6f8') // the visitors behind one goal
-        const set = q < 0.13 ? DARKS : q < 0.13 + (block > 0.42 ? 0.72 : 0.24) ? REDS : WHITES
-        c.set(set[Math.floor(r() * set.length)])
-        const k = 0.78 + r() * 0.25
-        c.multiplyScalar(k)
-        return false
+        mix(y > STRIPE[0] ? [REDS, DARKS] : y > STRIPE[1] ? [WHITES, DARKS] : [DARKS, DARKS], r, c)
+        return 2
       }
       g.add(peopleMesh(atlas, seats, paint, { seed: 8 }))
-      g.add(peopleMesh(atlas, flagSeats, (x, y, z, q, c) => (c.set(DARKS[Math.floor(q() * 2)]), 2), { seed: 24 }), cards(by.bowl, flag.image, COARSE ? 1.1 : 0.74, COARSE ? 1.0 : 0.68))
+      const cells = new Set()
+      const last = new Float32Array(180)
+      const cell = (a) => Math.floor(((a + Math.PI) / (Math.PI * 2)) * 180) % 180
+      for (let i = 0; i < seats.length; i += 3) {
+        const [x, y, z] = [seats[i], seats[i + 1], seats[i + 2]]
+        if (y < 11) for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) cells.add(`${Math.round(x / 1.5) + p},${Math.round(z / 1.5) + q}`)
+        const k = cell(Math.atan2(z, x))
+        if (y > last[k]) last[k] = y
+      }
+      const house = { radius: slope(by.bowl), image: flag.image, seated: (x, y, z) => cells.has(`${Math.round(x / 1.5)},${Math.round(z / 1.5)}`), ceiling: (a) => last[cell(a)] }
+      g.add(
+        cards({ ...house, part: 'stand', step: COARSE ? 1.1 : 0.74, size: COARSE ? 1.0 : 0.68 }),
+        cards({ ...house, part: 'round', step: COARSE ? 1.75 : 0.82, size: COARSE ? 1.6 : 0.76 }),
+      )
       if (by.bowl2) {
         const s2 = scatter(by.bowl2, { density: COARSE ? 0.25 : 0.6, gap: 0.8, seed: 4, accept: (x, y) => y > 1.2 })
-        g.add(peopleMesh(atlas, s2, paint, { seed: 9, centre: [-547.1, 23.7], name: 'crowd2' }))
+        g.add(peopleMesh(atlas, s2, crowd, { seed: 9, centre: [-547.1, 23.7], name: 'crowd2' }))
       }
 
       // outside: the promenade and the paths
@@ -353,11 +364,14 @@ export default function Life({ model, onReady }) {
       // flags
       const r = rng(21)
       const list = []
-      const n = seats.length / 3
-      for (let i = 0; i < (COARSE ? 260 : 760); i++) {
+      // only in the lower rows, so the colours above stay whole
+      const low = []
+      for (let i = 0; i < seats.length; i += 3) if (seats[i + 1] < 9) low.push(seats[i], seats[i + 1], seats[i + 2])
+      const n = low.length / 3
+      for (let i = 0; i < (COARSE ? 90 : 170); i++) {
         const k = Math.floor(r() * n) * 3
         const big = r() < 0.12
-        list.push({ p: [seats[k], seats[k + 1] + 1.1, seats[k + 2]], s: r(), w: big ? 3.4 : 1.3 + r() * 0.6, l: big ? 3.6 : 1.7, held: true })
+        list.push({ p: [low[k], low[k + 1] + 1.1, low[k + 2]], s: r(), w: big ? 3.4 : 1.3 + r() * 0.6, l: big ? 3.6 : 1.7, held: true })
       }
       // the masts on the plaza, found on the paving itself round the main front
       const ground = [...some]
@@ -377,16 +391,16 @@ export default function Life({ model, onReady }) {
       // the country's flags and the football association's, on masts either side of the players' entrance and in the stands
       const assoc = []
       for (const m of MASTS) (m.k ? list : assoc).push({ p: m.p, s: r(), w: 4.4, l: 8.6, held: false })
-      for (let i = 0; i < 30; i++) {
+      for (let i = 0; i < 24; i++) {
         const k = Math.floor(r() * n) * 3
-        assoc.push({ p: [seats[k], seats[k + 1] + 1.1, seats[k + 2]], s: r(), w: 1.5 + r() * 0.8, l: 2.4, held: true })
+        assoc.push({ p: [low[k], low[k + 1] + 1.1, low[k + 2]], s: r(), w: 1.5 + r() * 0.8, l: 2.4, held: true })
       }
       g.add(flagMesh(flag, list), flagMesh(associationTexture(), assoc))
 
       const tm = teams(player)
       g.add(tm.mesh, goals(), halo())
       const edges = roofEdges(by.roof, {})
-      g.add(show({ bowl: by.bowl, wall: by.wall, flag: flag.image, edges }))
+      g.add(show({ bowl: by.bowl, wall: by.wall, flag: flag.image }))
 
       // one unbroken line of light under every edge of the roof
       if (edges.length) {
@@ -405,7 +419,7 @@ export default function Life({ model, onReady }) {
         tm.mesh.visible = !cam || Math.hypot(cam.x, cam.y, cam.z) < 460
         if (tm.mesh.visible) tm.update(t)
       }
-      SU.stats = { seats: n, walkers: some.length / 3, flags: list.length, edges: edges.length / 6, masts: near }
+      SU.stats = { seats: seats.length / 3, walkers: some.length / 3, flags: list.length, edges: edges.length / 6, masts: near }
       setGroup(g)
       onReady && onReady()
     }).catch((e) => {

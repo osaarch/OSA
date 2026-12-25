@@ -16,12 +16,14 @@ import {
 } from 'three'
 import { flatFrag, flatVert, LIGHT, PITCH, PITCH_YAW, TAIL, toWorld, uniforms } from './shared'
 import { rng, rowEdge } from './lifeData'
+import screens from './screens.json'
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  THE FINAL     the night the World Cup final is played in Iraq, in this stadium
-//  · the screen: a band that follows the broken outline of the open roof all the way round, with the score
+//  · the screens: the wall above the last row, in the four places where the stands dip, with the score
 //  · the words round the pitch and along the tiers
-//  · the flag of Iraq made by the people of the long stand, each holding up one card
+//  · the flag of Iraq made by the whole house, each person holding up one card: black, white, red, tier by tier, and the
+//    words on the long stand only
 //  · the VIP level: the glazed rooms between the tiers, lit from inside
 //  · the players' entrance on the halfway line, and the flag of the football association
 //  Every word is set in his own letters (Osa Arch) and in Cairo for Arabic.
@@ -87,9 +89,10 @@ function flagArgentina(g, x, y, w, h) {
   g.fill()
 }
 
-// the score, once round the band every 147 m
+// the score as it stands on each of the four screens
+const SCORE = 3200 / 160
 const scoreTexture = (flag) =>
-  sheet(4096, 128, (g, w, h) => {
+  sheet(3200, 160, (g, w, h) => {
     g.fillStyle = BLACK
     g.fillRect(0, 0, w, h)
     g.textAlign = 'center'
@@ -98,26 +101,18 @@ const scoreTexture = (flag) =>
       g.fillStyle = col
       g.fillRect(x, 0, wd, h)
     }
-    // English
-    g.drawImage(flag, 40, 18, 138, 92)
-    latin(g, 'IRAQ', 320, m, 104)
-    box(480, 270, PALE)
-    figures(g, '1 - 0', 615, m, 108, BLACK)
-    latin(g, 'ARGENTINA', 1040, m, 104)
-    flagArgentina(g, 1330, 18, 138, 92)
-    box(1520, 190, GREEN)
-    figures(g, "90'", 1615, m, 100)
-    latin(g, 'FINAL', 1880, m, 104)
-    // Arabic, read from the right
-    box(2070, 640, RED)
-    latin(g, 'IRAQ 2042', 2390, m, 104)
-    flagArgentina(g, 2760, 18, 138, 92)
-    arabic(g, 'الأرجنتين', 3040, m - 6, 88)
-    box(3190, 250, PALE)
-    figures(g, '0 - 1', 3315, m, 104, BLACK)
-    arabic(g, 'العراق', 3570, m - 6, 92)
-    g.drawImage(flag, 3700, 18, 138, 92)
-    arabic(g, 'النهائي', 3965, m - 6, 88)
+    arabic(g, 'النهائي', 170, m - 8, 104)
+    box(340, 230, GREEN)
+    figures(g, "90'", 455, m, 118)
+    latin(g, 'ARGENTINA', 890, m, 118)
+    flagArgentina(g, 1210, 22, 174, 116)
+    box(1430, 340, PALE)
+    figures(g, '0 - 1', 1600, m, 136, BLACK)
+    g.drawImage(flag, 1816, 22, 174, 116)
+    latin(g, 'IRAQ', 2150, m, 118)
+    arabic(g, 'العراق', 2420, m - 8, 112)
+    box(2590, 610, RED)
+    latin(g, 'IRAQ 2042', 2895, m, 112)
   })
 
 // the boards round the pitch and the ribbons along the tiers: 64 m of words
@@ -263,77 +258,43 @@ function strip(pos, uv, ix) {
   return g
 }
 
-// ── the screen that follows the edge of the open roof ────────────────────────
-const BAND = 4.6 // its height, m
-function roofScreen(edges, tex) {
-  // join the loose edges into outlines
-  const key = (x, y, z) => `${x.toFixed(1)},${y.toFixed(1)},${z.toFixed(1)}`
-  const E = []
-  const by = new Map()
-  for (let i = 0; i < edges.length; i += 6) {
-    const e = { a: edges.slice(i, i + 3), b: edges.slice(i + 3, i + 6) }
-    E.push(e)
-    for (const p of [e.a, e.b]) by.set(key(...p), [...(by.get(key(...p)) || []), e])
-  }
-  const pos = []
-  const uv = []
-  const ix = []
-  const LEN = BAND * 32
-  const seen = new Set()
-  for (const e0 of E) {
-    if (seen.has(e0)) continue
-    const ring = [e0]
-    seen.add(e0)
-    for (let i = 0; i < ring.length; i++) for (const p of [ring[i].a, ring[i].b]) for (const q of by.get(key(...p))) if (!seen.has(q)) seen.add(q), ring.push(q)
-    let cx = 0
-    let cz = 0
-    let w = 0
-    for (const { a, b } of ring) {
-      const l = Math.hypot(b[0] - a[0], b[2] - a[2])
-      cx += ((a[0] + b[0]) / 2) * l
-      cz += ((a[2] + b[2]) / 2) * l
-      w += l
-    }
-    cx /= w
-    cz /= w
-    // every edge turned so that it reads from left to right for someone looking at it from the opening
-    const next = new Map()
-    for (const e of ring) {
-      let { a, b } = e
-      const dx = b[0] - a[0]
-      const dz = b[2] - a[2]
-      const l = Math.hypot(dx, dz) || 1
-      let nx = -dz / l
-      let nz = dx / l
-      if (nx * ((a[0] + b[0]) / 2 - cx) + nz * ((a[2] + b[2]) / 2 - cz) < 0) (nx = -nx), (nz = -nz)
-      if (dx * nz - dz * nx < 0) [a, b] = [b, a]
-      next.set(key(...a), { a, b, nx, nz, l, e })
-    }
-    const done = new Set()
-    for (const s of next.values()) {
-      if (done.has(s)) continue
-      // start at the beginning of an open chain where there is one
-      let c = s
-      const back = new Set()
-      for (let p; !back.has(c) && (p = [...next.values()].find((q) => key(...q.b) === key(...c.a) && !done.has(q))); c = p) back.add(c)
-      for (let u = 0; c && !done.has(c); c = next.get(key(...c.b))) {
-        done.add(c)
-        const mx = (c.a[0] + c.b[0]) / 2
-        const mz = (c.a[2] + c.b[2]) / 2
-        if (Math.hypot(mx, mz) < 140 && c.a[1] > 44) {
-          const i = pos.length / 3
-          for (const [p, q] of [[c.a, u], [c.b, u + c.l]]) {
-            pos.push(p[0] + c.nx * 0.4, p[1] + 1.3, p[2] + c.nz * 0.4, p[0] + c.nx * 0.4, p[1] + 1.3 + BAND, p[2] + c.nz * 0.4)
-            uv.push(q / LEN, 0, q / LEN, 1)
-          }
-          ix.push(i, i + 1, i + 2, i + 1, i + 3, i + 2)
+// ── the four screens: the wall above the last row, where the stands dip and everyone inside can see it ────────
+function wallScreens(tex) {
+  const g = new Group()
+  for (const s of screens) {
+    // the wall from end to end: s = [degree, distance, bottom, top]
+    const P = s.map(([deg, r, lo, hi]) => ({ x: Math.cos((deg * Math.PI) / 180) * (r - 0.7), z: Math.sin((deg * Math.PI) / 180) * (r - 0.7), lo, hi: Math.max(hi, lo + 0.05) }))
+    let len = 0
+    P.forEach((p, i) => (p.s = len += i ? Math.hypot(p.x - P[i - 1].x, p.z - P[i - 1].z) : 0))
+    // the largest line of words that fits between the last row and the roof
+    let best = { h: 0 }
+    for (let h = 2; h < 7; h += 0.1)
+      for (let c = 0; c <= len; c += 2)
+        for (let y = 58; y < 70; y += 0.25) {
+          const w = h * SCORE
+          if (h <= best.h || c - w / 2 < 0 || c + w / 2 > len) continue
+          if (P.every((p) => Math.abs(p.s - c) > w / 2 || (p.lo < y && p.hi > y + h))) best = { h, c, y }
         }
-        u += c.l
-      }
-    }
+    if (!best.h) best = { h: 2, c: len / 2, y: 60 }
+    const pos = []
+    const uv = []
+    const ix = []
+    P.forEach((p, i) => {
+      // seen from inside, a growing angle runs to the right
+      const u = (p.s - best.c) / (best.h * SCORE) + 0.5
+      pos.push(p.x, p.lo, p.z, p.x, p.hi, p.z)
+      uv.push(u, (p.lo - best.y) / best.h, u, (p.hi - best.y) / best.h)
+      if (i) ix.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2)
+    })
+    const m = lit(tex, 1.3, `
+      vec2 q = vUv; bool on = q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0;
+      // the rest of the wall is the same screen: dark, with a red light that passes slowly along it
+      float k = fract(q.x * 0.7 - uTime * 0.035); vec3 far = vec3(0.012, 0.003, 0.004) + vec3(0.34, 0.006, 0.016) * smoothstep(0.0, 0.5, k) * smoothstep(1.0, 0.5, k);
+      c.rgb = on ? texture2D(uMap, q).rgb : far;
+      c.rgb *= 0.9 + 0.1 * step(0.2, fract(q.y * 34.0));`)
+    g.add(mesh(strip(pos, uv, ix), m, 'screen'))
   }
-  const m = lit(tex, 1.5, 'c.rgb = texture2D(uMap, vec2((gl_FrontFacing ? -vUv.x : vUv.x) + uTime * 0.006, vUv.y)).rgb; c.rgb *= 0.88 + 0.12 * step(0.25, fract(vUv.y * 24.0));')
-  return mesh(strip(pos, uv, ix), m, 'screen')
+  return g
 }
 
 // a band along a ring of points; `out` moves it toward the pitch
@@ -449,17 +410,17 @@ function vip(walls) {
 }
 
 // ── the flag held up by the stand ────────────────────────────────────────────
-export const FLAG = { y0: 5.4, y1: 65.4, wide: 88 }
-export const inFlag = (x, y, z) => x * CA + z * SA > 0 && Math.abs(z * CA - x * SA) < FLAG.wide && y > FLAG.y0 && y < FLAG.y1
+const HALF = 88 // half the width of the long stand
+export const inStand = (x, z) => x * CA + z * SA > 0 && Math.abs(z * CA - x * SA) < HALF
 const BETWEEN = (y) => (y > 16.2 && y < 19.1) || (y > 31.9 && y < 35) || (y > 41.2 && y < 44.2) // the glass and the ribbons
 // The stripes meet the tiers: red on the top one, white on the two in the middle, black below. The words stand whole on the
 // widest tier, so nothing cuts them.
-const STRIPE = [44, 18.9]
+export const STRIPE = [44, 18.9]
 const WORDS = { y0: 19.4, y1: 31.7, half: 52, v0: 0.375, v1: 0.635 }
-export function cards(bowl, image, step, size) {
-  // the slope of the stand, measured on his own rows
+// the slope of the stands, measured on his own rows: how far out a place at height y is, in the direction a
+export function slope(bowl) {
   const rows = []
-  for (let y = 2; y <= 67; y += 1.5) {
+  for (let y = 1.2; y <= 67; y += 1.5) {
     const ring = rowEdge(bowl, y - 0.9, y + 0.9, 360)
     if (ring) rows.push([y, ring.map((p) => Math.hypot(p[0], p[1]))])
   }
@@ -468,12 +429,16 @@ export function cards(bowl, image, step, size) {
     const i = Math.floor(f)
     return q[i] + (q[(i + 1) % 360] - q[i]) * (f - i)
   }
-  const radius = (y, a) => {
+  return (y, a) => {
     let i = 0
     while (i < rows.length - 2 && rows[i + 1][0] < y) i++
     const k = Math.max(0, Math.min(1, (y - rows[i][0]) / (rows[i + 1][0] - rows[i][0])))
     return ringAt(rows[i][1], a) * (1 - k) + ringAt(rows[i + 1][1], a) * k
   }
+}
+// `part` picks the places: the long stand is drawn finer, because the words are there. `seated(x, y, z)` says whether there
+// is a real seat (the low openings stay open), `ceiling(a)` is the last row in that direction.
+export function cards({ radius, image, step, size, part, seated, ceiling }) {
   // the flag read pixel by pixel: each place gets its own colour
   const c = document.createElement('canvas')
   c.width = 768
@@ -496,24 +461,38 @@ export function cards(bowl, image, step, size) {
   const seats = []
   const col = []
   const rnd = []
-  const r = rng(31)
+  const out = []
+  const r = rng(part === 'stand' ? 31 : 32)
   let row = 0
-  for (let y = FLAG.y0; y < FLAG.y1; y += step * 0.84, row++) {
+  for (let y = 1.4; y < 67; y += step * 0.84, row++) {
     if (BETWEEN(y)) continue
-    for (let x = -FLAG.wide + (row % 2) * step * 0.5; x < FLAG.wide; x += step) {
-      if (y > 36.4 && y < 41.4 && Math.abs(x - 1) < 6.4) continue // the VIP box looks out through the flag
-      let d = 90
-      for (let q = 0; q < 10; q++) {
-        const e = radius(y, SIDE + Math.atan2(x, d))
-        d += (Math.sqrt(Math.max(400, e * e - x * x)) - d) * 0.7
-      }
-      const jx = x + (r() - 0.5) * 0.16
-      const [wx, wy, wz] = at(jx, y + (r() - 0.5) * 0.1, d - r() * 0.3)
-      seats.push(wx, wy, wz)
+    for (let a = -Math.PI + (row % 2) * 0.003; a < Math.PI; ) {
+      const d = radius(y, a)
+      const px_ = Math.cos(a) * d
+      const pz = Math.sin(a) * d
+      const here = a
+      a += step / d
+      const along = pz * CA - px_ * SA
+      const front = px_ * CA + pz * SA > 0
+      if ((front && Math.abs(along) < HALF) !== (part === 'stand')) continue
+      if (y > ceiling(here) + 0.3) continue
+      if (Math.abs(along - 1) < 6.4 && ((y > 36.4 && y < 41.4) || (!front && y > 20.2 && y < 25.2))) continue // the VIP boxes look out through it
+      if (y < 9 && !seated(px_, y, pz)) continue
+      // each one faces the pitch: square to the row they sit in
+      const e = 0.02
+      const d0 = radius(y, here - e)
+      const d1 = radius(y, here + e)
+      const tx = Math.cos(here + e) * d1 - Math.cos(here - e) * d0
+      const tz = Math.sin(here + e) * d1 - Math.sin(here - e) * d0
+      const tl = Math.hypot(tx, tz) || 1
+      const j = (r() - 0.5) * 0.16
+      seats.push(px_ + (tx / tl) * j, y + (r() - 0.5) * 0.1, pz + (tz / tl) * j)
+      out.push(tz / tl, -tx / tl)
       const t = 0.88 + r() * 0.2
-      const k = colour(x, y)
+      const k = colour(front ? along : 999, y)
       col.push(...k.map((v) => Math.max(0.012, Math.min(0.62, lin(v)) * t)))
-      rnd.push(r(), x / FLAG.wide, r())
+      const turn = Math.atan2(Math.sin(here - SIDE), Math.cos(here - SIDE))
+      rnd.push(r(), turn / Math.PI, r())
     }
   }
   const n = seats.length / 3
@@ -525,20 +504,20 @@ export function cards(bowl, image, step, size) {
   g.setAttribute('iPos', new InstancedBufferAttribute(new Float32Array(seats), 3))
   g.setAttribute('iCol', new InstancedBufferAttribute(new Float32Array(col), 3))
   g.setAttribute('iRnd', new InstancedBufferAttribute(new Float32Array(rnd), 3))
+  g.setAttribute('iOut', new InstancedBufferAttribute(new Float32Array(out), 2))
   g.instanceCount = n
   const m = new ShaderMaterial({
     side: DoubleSide,
     uniforms: uniforms({ uSize: { value: size } }),
     vertexShader: /* glsl */ `
-      attribute vec3 iPos; attribute vec3 iCol; attribute vec3 iRnd; uniform float uSize;
+      attribute vec3 iPos; attribute vec3 iCol; attribute vec3 iRnd; attribute vec2 iOut; uniform float uSize;
       ${LIGHT}
       varying vec3 vC; varying float vD; varying float vS;
-      mat3 tilt(float a, vec3 r){ float c = cos(a), s = sin(a); return mat3(c + r.x * r.x * (1.0 - c), 0.0, r.x * r.z * (1.0 - c), 0.0, c, 0.0, r.x * r.z * (1.0 - c), 0.0, c + r.z * r.z * (1.0 - c)); }
       void main(){
-        vec3 inw = vec3(${(-CA).toFixed(5)}, 0.0, ${(-SA).toFixed(5)}); vec3 side = vec3(${(-SA).toFixed(5)}, 0.0, ${CA.toFixed(5)});
-        // up they go one after another as the stand fills; then, now and again, a ripple of turned cards runs along the flag
+        vec3 inw = vec3(-iOut.x, 0.0, -iOut.y); vec3 side = vec3(-iOut.y, 0.0, iOut.x);
+        // up they go one after another as the stand fills; then, now and again, a ripple of turned cards runs right round the stadium
         float up = smoothstep(iRnd.x * 0.7, iRnd.x * 0.7 + 0.3, uCrowd * 1.35);
-        float w = fract(uTime / 15.0) * 3.4 - 1.7; float rip = exp(-pow((iRnd.y - w) * 15.0, 2.0));
+        float w = fract(uTime / 22.0) * 2.0 - 1.0; float dw = abs(iRnd.y - w); dw = min(dw, 2.0 - dw); float rip = exp(-pow(dw * 34.0, 2.0));
         float a = 0.50 + (iRnd.x - 0.5) * 0.34 + sin(uTime * (1.4 + iRnd.z * 1.6) + iRnd.x * 40.0) * 0.10 + rip * 0.62 + (1.0 - up) * 1.2; // how far it leans back
         vec3 upv = vec3(0.0, cos(a), 0.0) - inw * sin(a); vec3 nor = inw * cos(a) + vec3(0.0, sin(a), 0.0);
         float roll = (iRnd.z - 0.5) * 0.24;
@@ -577,13 +556,13 @@ export function ledGlow(edges) {
 }
 
 // everything that says: this is the final
-export function show({ bowl, wall, flag, edges }) {
+export function show({ bowl, wall, flag }) {
   const g = new Group()
   g.name = 'show'
   const words = boardTexture()
   const running = lit(words, 1.35, 'c.rgb = texture2D(uMap, vec2(vUv.x + uTime * 0.008, vUv.y)).rgb;')
   for (const o of [
-    roofScreen(edges, scoreTexture(flag)),
+    wallScreens(scoreTexture(flag)),
     boards(words),
     band(rowEdge(bowl, 34.7, 34.95), 33.5, 34.72, 0.25, 70, running),
     band(rowEdge(bowl, 18.8, 19.0), 17.65, 18.85, 0.25, 70, running),

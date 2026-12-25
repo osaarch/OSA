@@ -64,30 +64,6 @@ export default function Osa({ go }) {
             </Reveal>
           </section>
 
-          <section className="block">
-            <Reveal as="h2" className="label">
-              {ui.contact}
-            </Reveal>
-            <Reveal as="p" className="body contact-intro">
-              {p.contactIntro}
-            </Reveal>
-            <Reveal as="ul" className="contact">
-              {p.contact.map((c) => (
-                <li key={c.href}>
-                  <span>{c.label}</span>
-                  <a
-                    href={c.href}
-                    target={c.href.startsWith('http') ? '_blank' : undefined}
-                    rel="noreferrer"
-                    dir={c.ltr || c.href.startsWith('mailto') || c.href.startsWith('http') ? 'ltr' : undefined}
-                  >
-                    {c.value}
-                  </a>
-                </li>
-              ))}
-            </Reveal>
-          </section>
-
           <Reveal as="div" className="osa-foot">
             <a
               href={href('/works')}
@@ -110,6 +86,29 @@ export default function Osa({ go }) {
               {ui.viewCourses} <Arrow />
             </a>
           </Reveal>
+          <section className="block osa-contact" id="contact">
+            <Reveal as="h2" className="label">
+              {ui.contact}
+            </Reveal>
+            <Reveal as="p" className="body contact-intro">
+              {p.contactIntro}
+            </Reveal>
+            <Reveal as="ul" className="contact">
+              {p.contact.map((c) => (
+                <li key={c.href}>
+                  <span>{c.label}</span>
+                  <a
+                    href={c.href}
+                    target={c.href.startsWith('http') ? '_blank' : undefined}
+                    rel="noreferrer"
+                    dir={c.ltr || c.href.startsWith('mailto') || c.href.startsWith('http') ? 'ltr' : undefined}
+                  >
+                    {c.value}
+                  </a>
+                </li>
+              ))}
+            </Reveal>
+          </section>
           <p className="site-foot">{ui.rights}</p>
         </div>
       </div>

@@ -7,6 +7,9 @@
 //  Photographs go in the folders described in README.md; nothing else needs to change.
 // ═════════════════════════════════════════════════════════════════════════════
 
+// a WhatsApp chat, with a first message where the address allows one
+export const whatsappLink = (w, text = '') => (w.startsWith('http') ? w : `https://wa.me/${w}${text ? `?text=${encodeURIComponent(text)}` : ''}`)
+
 // ── Image discovery ──────────────────────────────────────────────────────────
 // Any image dropped in  src/assets/profile/        is picked up for the portrait
 // Any image dropped in  src/assets/projects/<slug>/ is picked up for that project
@@ -74,6 +77,9 @@ const profileShared = {
   portraitCaption: '',
   email: 'osama.architects@gmail.com',
   instagram: 'osa.arch',
+  // WhatsApp: a number with its country code, digits only ('9647…'), or a WhatsApp Business link ('https://wa.me/message/…'),
+  // which keeps the number itself out of the page. Empty: the WhatsApp button does not appear.
+  whatsapp: '',
   linkedin: 'osaarch',
 }
 
@@ -100,7 +106,8 @@ const profileText = {
     worksIntro:
       'Selected architectural projects exploring form, landscape and public life. Each project presents a different approach to context, spatial experience and material expression.',
     contactIntro: 'For project inquiries and collaborations, get in touch.',
-    contactLabels: { email: 'Email', instagram: 'Instagram', linkedin: 'LinkedIn' },
+    contactLabels: { email: 'Email', whatsapp: 'WhatsApp', instagram: 'Instagram', linkedin: 'LinkedIn' },
+    whatsappValue: 'Message me',
   },
   ar: {
     name: 'أسامة',
@@ -123,7 +130,8 @@ const profileText = {
     worksIntro:
       'مشاريع معمارية مختارة تستكشف الشكل والمشهد الطبيعي والحياة العامة. يقدّم كل مشروع مقاربة مختلفة للسياق والتجربة المكانية والتعبير المادي.',
     contactIntro: 'للاستفسار عن المشاريع وفرص التعاون، يسعدني تواصلكم.',
-    contactLabels: { email: 'البريد الإلكتروني', instagram: 'إنستغرام', linkedin: 'لينكدإن' },
+    contactLabels: { email: 'البريد الإلكتروني', whatsapp: 'واتساب', instagram: 'إنستغرام', linkedin: 'لينكدإن' },
+    whatsappValue: 'راسلني',
   },
 }
 
@@ -135,6 +143,7 @@ function buildProfile(lang) {
     ...t,
     contact: [
       { label: t.contactLabels.email, value: s.email, href: `mailto:${s.email}` },
+      ...(s.whatsapp ? [{ label: t.contactLabels.whatsapp, value: t.whatsappValue, href: whatsappLink(s.whatsapp) }] : []),
       { label: t.contactLabels.instagram, value: `@${s.instagram}`, href: `https://instagram.com/${s.instagram}` },
       { label: t.contactLabels.linkedin, value: `in/${s.linkedin}`, href: `https://www.linkedin.com/in/${s.linkedin}` },
     ],

@@ -214,7 +214,7 @@ function bowl(cx = 0, cz = 0, name = 'bowl') {
       // from far away a figure is less than a pixel: the full stand then has the mean colour of its crowd,
       // broken up by a fine grain
       float far = smoothstep(240.0, 900.0, camD) * uCrowd * top;
-      vec3 mean = mix(vec3(0.52, 0.045, 0.05), vec3(0.70, 0.66, 0.62), step(0.5, h21(floor(bp / 1.6))));
+      ${name === 'bowl' ? 'vec3 mean = vWP.y > 44.0 ? vec3(0.60, 0.02, 0.03) : vWP.y > 18.9 ? vec3(0.66, 0.65, 0.63) : vec3(0.03);' : 'vec3 mean = mix(vec3(0.52, 0.045, 0.05), vec3(0.70, 0.66, 0.62), step(0.5, h21(floor(bp / 1.6))));'}
       col = mix(col, mean, far * 0.8);
       float yy = vWP.y;
       col *= 1.0 - 0.5 * smoothstep(9.0, 15.9, yy) * step(yy, 17.0) - 0.5 * smoothstep(25.0, 31.8, yy) * step(yy, 33.4) - 0.42 * smoothstep(37.0, 41.2, yy) * step(yy, 43.0) - 0.4 * smoothstep(50.0, 66.0, yy);

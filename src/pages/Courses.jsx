@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useI18n } from '../i18n'
 import { setHash } from '../router'
+import { whatsappLink } from '../content'
 import { coursesText } from '../courses'
 import { Reveal } from '../ui/Frame'
 import { Arrow } from '../ui/Arrow'
@@ -90,11 +91,10 @@ function Opened({ t, p, n, profile }) {
     const id = setTimeout(() => el.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60)
     return () => clearTimeout(id)
   }, [])
-  const mail = `mailto:${profile.email}?subject=${encodeURIComponent(`${t.subject}: ${p.title}`)}&body=${encodeURIComponent(t.hello(p.title))}`
+  // the course is asked for in a message, on WhatsApp or on Instagram
   const ways = [
-    [t.ways.email, mail],
-    [t.ways.instagram, `https://instagram.com/${profile.instagram}`],
-    [t.ways.linkedin, `https://www.linkedin.com/in/${profile.linkedin}`],
+    ...(profile.whatsapp ? [[t.ways.whatsapp, whatsappLink(profile.whatsapp, t.hello(p.title))]] : []),
+    [t.ways.instagram, `https://ig.me/m/${profile.instagram}`],
   ]
   const at = (d) => ({ '--d': d })
   return (
@@ -121,7 +121,7 @@ function Opened({ t, p, n, profile }) {
         <ul className="cs-ways">
           {ways.map(([name, to], i) => (
             <li key={name} style={at(1.24 + i * 0.09)}>
-              <a href={to} {...(to.startsWith('mailto') ? {} : { target: '_blank', rel: 'noreferrer' })}>
+              <a href={to} target="_blank" rel="noreferrer">
                 {name} <Arrow />
               </a>
             </li>
