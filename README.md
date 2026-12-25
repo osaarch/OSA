@@ -197,3 +197,10 @@ geometry is `src/assets/form/<name>.json`, made by the scripts in `tools/form/`:
     node tools/form/dump.mjs        # reads the .glb models into plain JSON (paths at the top of the file)
     cd tools/form && python3 stadium.py st.json && python3 podium.py po.json && python3 gates.py
 
+## The stadium's night: a World Cup final
+
+`src/scene/stadium/Show.js` holds everything written or lit for the final: the score on the screen along the roof's edge
+(`scoreTexture`), the words round the pitch (`boardTexture`), the flag of cards held by the long stand (`cards`), the VIP
+rooms, the players' entrance and the association's flag (`associationTexture`). `Match.js` is the game; the footballer and his
+running cycle come from `tools/player/build.py` (→ `src/assets/stadium/player.json`), the kits are in `KIT`.
+

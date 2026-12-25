@@ -1,4 +1,4 @@
-import { Box3, CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, SRGBColorSpace, Vector3 } from 'three'
+import { Box3, CanvasTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, Vector3 } from 'three'
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  WHAT THE LIFE OF THE STADIUM IS MADE FROM
@@ -243,44 +243,4 @@ export function peopleAtlas() {
   tx.magFilter = LinearFilter
   tx.anisotropy = 4
   return tx
-}
-
-// the moving words on the edge of the stands and round the pitch
-export function ribbonTexture() {
-  const c = document.createElement('canvas')
-  c.width = 2048
-  c.height = 64
-  const g = c.getContext('2d')
-  const draw = () => {
-    g.fillStyle = '#0a0000'
-    g.fillRect(0, 0, 2048, 64)
-    g.fillStyle = '#c4101f'
-    g.fillRect(0, 0, 900, 64)
-    g.fillStyle = '#ffffff'
-    g.textBaseline = 'middle'
-    g.textAlign = 'center'
-    g.font = "400 38px 'Century Gothic Local','Century Gothic',sans-serif"
-    if ('letterSpacing' in g) g.letterSpacing = '8px'
-    g.fillText('AL-RAFIDAIN STADIUM', 450, 35)
-    if ('letterSpacing' in g) g.letterSpacing = '0px'
-    g.font = "500 42px 'Cairo','Century Gothic Local',sans-serif"
-    g.fillText('ملعب الرافدين', 1180, 33)
-    g.fillStyle = '#ff5a4d'
-    g.fillText('العراق', 1560, 33)
-    g.font = "400 38px 'Century Gothic Local','Century Gothic',sans-serif"
-    if ('letterSpacing' in g) g.letterSpacing = '10px'
-    g.fillText('IRAQ', 1840, 35)
-  }
-  draw()
-  const t = new CanvasTexture(c)
-  t.colorSpace = SRGBColorSpace
-  t.anisotropy = 8
-  if (document.fonts)
-    Promise.all([document.fonts.load("38px 'Century Gothic Local'"), document.fonts.load("42px 'Cairo'", 'ملعب')])
-      .then(() => {
-        draw()
-        t.needsUpdate = true
-      })
-      .catch(() => {})
-  return t
 }

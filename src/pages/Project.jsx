@@ -136,7 +136,6 @@ function Journey({ project, go, jrRef, onFail, backPath, backLabel }) {
           </a>
 
           <div className="pj-chap" aria-hidden="true">
-            <span id="pj-chap-n" />
             <b id="pj-chap-t" />
           </div>
 

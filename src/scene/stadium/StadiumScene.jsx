@@ -577,7 +577,7 @@ function Rig({ grade, refs }) {
     SU.uFogC.value.copy(grade.fog)
     SU.uFogD.value = grade.fogDensity
     SU.uHaloC.value.set('#ffb880').lerp(HALO_AMBER, dk)
-    if (SU.life) SU.life(t)
+    if (SU.life) SU.life(t, camera.position)
     if (SU.lines) {
       SU.lines.color.set('#ffc98a').multiplyScalar(1.6 * grade.flood)
       SU.lines.opacity = grade.flood
@@ -640,7 +640,6 @@ function Rig({ grade, refs }) {
       if (ci !== st.chap || st.lang !== getLang()) {
         st.chap = ci
         st.lang = getLang()
-        set('pj-chap-n', CHAPTERS[ci].n)
         set('pj-chap-t', tNow().chapters[ci])
       }
     }
