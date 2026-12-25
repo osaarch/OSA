@@ -87,8 +87,9 @@ export function createGroundMaterial() {
          sandTone *= 1.0 + (toneHi - 0.5) * 0.16 * (1.0 - smoothstep(50.0, 350.0, camD));
          // trodden, stony earth round the monument and inside the mosque, and the beaten way between them
          float stony = 1.0 - smoothstep(26.0, 150.0, length(vWPos.xz) * (0.75 + 0.5 * toneMid));
-         float court = step(abs(vWPos.x), 77.0) * step(vWPos.z, -49.0) * step(-287.0, vWPos.z);
-         float way = (1.0 - smoothstep(2.2, 4.2, abs(vWPos.x + (toneMid - 0.5) * 2.5))) * step(vWPos.z, -18.0) * step(-52.0, vWPos.z);
+         vec2 sq = SITE(vWPos.xz - vec2(0.0, 0.85));
+         float court = step(abs(sq.x), 77.0) * step(sq.y, -44.4) * step(-281.4, sq.y);
+         float way = (1.0 - smoothstep(2.2, 4.2, abs(sq.x + (toneMid - 0.5) * 2.5))) * step(sq.y, -15.0) * step(-47.0, sq.y);
          float bare = clamp(max(stony * 0.8, court * 0.7) , 0.0, 1.0);
          float grit = vn(vWPos.xz * 5.5) * vn(vWPos.xz * 2.3 + 8.0);
          sandTone *= mix(vec3(1.0), vec3(0.84, 0.79, 0.73) * (0.82 + 0.5 * toneMid), bare);

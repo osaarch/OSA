@@ -13,7 +13,7 @@ import Grains from './Grains'
 import { createGrade, gradeAt, sunAzimuth } from './grade'
 import { dark, setRainZone, stepNight, themeBusy } from '../night'
 import { samplePath, lensShift } from './path'
-import { duskUniforms, INTRO_LEN, loadState, world } from './world'
+import { duskUniforms, INTRO_LEN, loadState, world, shadows } from './world'
 import { clamp, journey, readScrollProgress, smootherstep, smoothstep, stepJourney } from '../journey'
 import { audio, homeMood } from '../audio'
 
@@ -221,9 +221,26 @@ function Rig({ grade, refs }) {
     sun.position.copy(v.sun).multiplyScalar(430)
     sun.color.copy(grade.sunColor)
     sun.intensity = grade.sunIntensity
-    sun.target.position.set(0, 0, -115)
-    sun.position.z -= 115
+    sun.target.position.set(-36, 0, 106)
+    sun.position.x -= 36
+    sun.position.z += 106
     sun.target.updateMatrixWorld()
+    // the monument never moves: its shadow is drawn again only when the sun has turned
+    if (st.shN === undefined) {
+      st.shN = 0
+      st.shDir = new Vector3(9, 9, 9)
+      gl.shadowMap.autoUpdate = false
+    }
+    st.shN++
+    if (st.shKids !== scene.children.length || st.shN < 4 || shadows.dirty) {
+      shadows.dirty = false
+      st.shKids = scene.children.length
+      st.shDir.set(9, 9, 9)
+    }
+    if (st.shDir.distanceToSquared(v.sun) > (IS_COARSE ? 1.2e-4 : 1e-6) && (!IS_COARSE || st.shN % 4 === 0 || st.shN < 8)) {
+      st.shDir.copy(v.sun)
+      gl.shadowMap.needsUpdate = true
+    }
 
     const hemi = hemiRef.current
     hemi.color.copy(grade.hemiSky)
@@ -361,9 +378,9 @@ function Rig({ grade, refs }) {
     // ── 8. adaptive resolution: protect the frame rate on weaker GPUs ───────
     st.dprAvg += (dt - st.dprAvg) * 0.04
     st.dprN++
-    if (st.dprN > 90) {
+    if (st.dprN > (IS_COARSE ? 28 : 90)) {
       st.dprN = 0
-      if (st.dprAvg > 0.032 && st.dpr > 0.85) {
+      if (st.dprAvg > (IS_COARSE ? 0.024 : 0.032) && st.dpr > 0.85) {
         st.dpr = Math.max(0.85, st.dpr - 0.25)
         setDpr(st.dpr)
       } else if (st.dprAvg < 0.0175 && st.dpr < st.dprMax) {
@@ -401,7 +418,7 @@ export default function Scene() {
     <Canvas
       className="stage"
       shadows
-      dpr={[1, Math.min(2, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1)]}
+      dpr={[1, Math.min(IS_COARSE ? 1.5 : 2, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1)]}
       camera={{ fov: 24, near: 1, far: 9000, position: [-700, 128, 1000] }}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false }}
       onCreated={({ gl, scene }) => {

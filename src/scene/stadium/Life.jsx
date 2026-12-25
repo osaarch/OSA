@@ -129,7 +129,7 @@ void main(){
   ${TAIL}
 }`
 
-function peopleMesh(atlas, pts, colourOf, { walk = false, centre = [0, 0], seed = 1, dirOf = null } = {}) {
+function peopleMesh(atlas, pts, colourOf, { walk = false, centre = [0, 0], seed = 1, dirOf = null, name = '' } = {}) {
   const n = pts.length / 3
   const r = rng(seed)
   const base = new PlaneGeometry(1, 1)
@@ -170,7 +170,7 @@ function peopleMesh(atlas, pts, colourOf, { walk = false, centre = [0, 0], seed 
   })
   const mesh = new Mesh(g, m)
   mesh.frustumCulled = false
-  mesh.name = walk ? 'walkers' : 'crowd'
+  mesh.name = name || (walk ? 'walkers' : 'crowd')
   return mesh
 }
 
@@ -704,7 +704,7 @@ export default function Life({ model, onReady }) {
       g.add(peopleMesh(atlas, seats, paint, { seed: 8 }))
       if (by.bowl2) {
         const s2 = scatter(by.bowl2, { density: COARSE ? 0.25 : 0.6, gap: 0.8, seed: 4, accept: (x, y) => y > 1.2 })
-        g.add(peopleMesh(atlas, s2, paint, { seed: 9, centre: [-547.1, 23.7] }))
+        g.add(peopleMesh(atlas, s2, paint, { seed: 9, centre: [-547.1, 23.7], name: 'crowd2' }))
       }
 
       // outside: the promenade and the paths
@@ -720,7 +720,7 @@ export default function Life({ model, onReady }) {
       const some = []
       for (let i = 0; i < walk.length / 3; i += every) some.push(walk[i * 3], walk[i * 3 + 1], walk[i * 3 + 2])
       g.add(peopleMesh(atlas, some, (x, y, z, r, c) => void c.set(STREET[Math.floor(r() * STREET.length)]), {
-        walk: true, seed: 10,
+        walk: true, seed: 10, name: 'walkers-out',
         dirOf: (x, y, z, q) => {
           if (q() > 0.74) return null
           const a = Math.atan2(-z, -x) + (q() - 0.5) * 0.5
@@ -731,7 +731,7 @@ export default function Life({ model, onReady }) {
       const gate = []
       for (const k of ['stone', 'paving', 'ground']) if (by[k]) gate.push(...scatter(by[k], { density: 0.16, gap: 0.9, seed: 14, accept: (x, y, z) => { const d = Math.hypot(x, z); return d > 168 && d < 236 && y > -3 && hash(Math.floor(Math.atan2(z, x) * 9) + 2) > 0.5 } }))
       g.add(peopleMesh(atlas, gate.slice(0, (COARSE ? 1000 : 3600) * 3), (x, y, z, q, c) => { const set = q() < 0.4 ? REDS : q() < 0.6 ? WHITES : STREET; c.set(set[Math.floor(q() * set.length)]) }, {
-        walk: true, seed: 15, dirOf: (x, y, z) => { const d = Math.hypot(x, z); return [-x / d, -z / d] },
+        walk: true, seed: 15, name: 'walkers-out', dirOf: (x, y, z) => { const d = Math.hypot(x, z); return [-x / d, -z / d] },
       }))
       // inside: people still finding their seats along the walkways, and the staff round the pitch
       const aisle = scatter(by.bowl, { density: 0.12, gap: 1, seed: 16, accept: (x, y) => (y > 15.7 && y < 16.2) || (y > 31.6 && y < 32.1) || (y > 41 && y < 41.5) })

@@ -13,10 +13,11 @@ const fragment = /* glsl */ `
 uniform vec3 uHorizon; uniform vec3 uZenith; uniform vec3 uSunCol; uniform vec3 uSunDir; uniform float uGlow;
 uniform float uClouds; uniform float uStars; uniform float uTime;
 varying vec3 vDir;
+#define OCT ${typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches ? 3 : 5}
 float sh(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float sn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(sh(i), sh(i + vec2(1.0, 0.0)), f.x), mix(sh(i + vec2(0.0, 1.0)), sh(i + vec2(1.0, 1.0)), f.x), f.y); }
-float sf(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ s += a * sn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.7; a *= 0.5; } return s; }
+float sf(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < OCT; i++){ s += a * sn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.7; a *= 0.5; } return s; }
 float dither(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){
   vec3 d = normalize(vDir);

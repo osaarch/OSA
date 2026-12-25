@@ -3,6 +3,7 @@ import { BufferAttribute, BufferGeometry, DoubleSide, InstancedMesh, MeshStandar
 import { SU } from './materials'
 import { samplePath } from './path'
 import PALMS from './palms.json'
+import { LITE } from './materials'
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  DATE PALMS (Phoenix dactylifera) — the planting along the river and the paths.
@@ -356,7 +357,7 @@ export default function Foliage({ groundGeometry, shadow = true }) {
     let n = 0
     for (const p of pts) {
       const d = near(p)
-      const lod = d < 330 ? 0 : d < 720 ? 1 : 2
+      const lod = LITE ? (d < 130 ? 1 : 2) : d < 330 ? 0 : d < 720 ? 1 : 2
       buckets[lod][n++ % 3].push(p)
     }
 
@@ -379,7 +380,7 @@ export default function Foliage({ groundGeometry, shadow = true }) {
           mesh.setMatrixAt(i, o.matrix)
         })
         mesh.instanceMatrix.needsUpdate = true
-        mesh.castShadow = shadow && lod < 2
+        mesh.castShadow = shadow && !LITE && lod < 2
         mesh.receiveShadow = true
         mesh.frustumCulled = false
         mesh.name = `palm-lod${lod}-${v}`

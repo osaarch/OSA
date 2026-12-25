@@ -50,6 +50,8 @@ export function loadEarth(anisotropy = 8) {
 // a ring of them on the ground throws light up the walls, strong at the foot and gone near the top.
 export const LAMPS = /* glsl */ `
 uniform float uLamp; uniform vec3 uLampC;
+// world to the mosque's own axes (Site.jsx, TURN): the wall toward the minaret is z = -43.4, the mosque lies beyond it
+vec2 SITE(vec2 p){ return vec2(-0.94665 * p.x - 0.32226 * p.y, 0.32226 * p.x - 0.94665 * p.y); }
 vec3 lampLight(vec3 p, vec3 n){
   vec2 out2 = normalize(p.xz + 1e-4);
   float ang = atan(p.z, p.x);
@@ -67,11 +69,10 @@ vec3 lampLight(vec3 p, vec3 n){
   // a second, softer light from the top gallery
   s += uLampC * exp(-(p.y - 50.0) * (p.y - 50.0) / 25.0) * 0.55 * step(rr, 9.0);
   // the wall of the mosque: a small lamp at the foot of every bay
-  float zi = clamp(p.z, -288.0, -48.0);
-  float ed = min(abs(p.z + 48.0), min(abs(p.z + 288.0), abs(abs(p.x) - 78.0)));
-  float inZ = step(-292.0, p.z) * step(p.z, -44.0) * step(abs(p.x), 82.0);
-  float along = abs(n.x) > abs(n.z) ? p.z + 48.0 : p.x;
-  float b = abs(fract(along / 15.8) - 0.5) * 15.8;
+  vec2 q = SITE(p.xz - vec2(0.0, 0.85)); vec2 nq = SITE(n.xz);
+  float ed = min(abs(q.y + 43.4), min(abs(q.y + 282.4), abs(abs(q.x) - 78.0)));
+  float inZ = step(-286.0, q.y) * step(q.y, -39.0) * step(abs(q.x), 82.0);
+  float b = abs(nq.x) > abs(nq.y) ? abs(fract((q.y + 43.4) / 18.385) - 0.5) * 18.385 : abs(fract(q.x / 17.333 + 0.5) - 0.5) * 17.333;
   s += uLampC * inZ * smoothstep(5.0, 1.0, ed) * (1.0 - abs(n.y)) * exp(-max(p.y, 0.0) / 3.6) * exp(-b * b / (7.0 + max(p.y, 0.0) * 5.0)) * 0.9;
   return s * uLamp;
 }
@@ -80,8 +81,9 @@ vec3 lampPool(vec3 p){
   float r = length(p.xz); float d = r - 30.0;
   float a = abs(fract(atan(p.z, p.x) / 6.2831853 * 12.0) - 0.5) * 2.0;
   float pool = exp(-d * d / (d < 0.0 ? 900.0 : 1500.0)) * (0.30 + 0.22 * exp(-d * d / 60.0) * (1.0 - smoothstep(0.0, 0.55, a)));
-  float hz = max(abs(p.x) - 78.0, max(p.z + 48.0, -288.0 - p.z));
-  pool += 0.12 * exp(-abs(hz) / 5.0) * step(p.z, -40.0);
+  vec2 q = SITE(p.xz - vec2(0.0, 0.85));
+  float hz = max(abs(q.x) - 78.0, max(q.y + 43.4, -282.4 - q.y));
+  pool += 0.12 * exp(-abs(hz) / 5.0) * step(q.y, -36.0);
   return uLampC * uLamp * pool;
 }`
 const AGE = /* glsl */ `

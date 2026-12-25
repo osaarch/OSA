@@ -3233,3 +3233,13 @@ html[lang='ar'] .courses :is(.cs-title, .cs-pack h2) {
     transform: translateY(-80%) scale(1.6);
   }
 }
+
+/* phones: no blurred shadows and filters over the moving 3D picture; they cost as much as the picture itself */
+@media (pointer: coarse) {
+  html.pj-ready:not(.pj-done) :is(.menu a, .ctl, .back, .corner-link) {
+    filter: none;
+  }
+  html.pj-ready :is(.pj-chap, .pj-read, .pj-scroll) {
+    text-shadow: none;
+  }
+}

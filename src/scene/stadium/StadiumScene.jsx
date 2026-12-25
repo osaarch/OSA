@@ -10,6 +10,7 @@ import {
   Color,
   Mesh,
   NeutralToneMapping,
+  PCFShadowMap,
   PCFSoftShadowMap,
   PerspectiveCamera,
   Plane,
@@ -315,7 +316,7 @@ function drawMirror(m, gl, scene, camera, f, sky) {
   if (!m.hide) {
     m.hide = []
     scene.traverse((o) => {
-      if (o.name === 'water' || o.name === 'crowd' || o.name === 'walkers' || o.name === 'teams') m.hide.push(o)
+      if (o.name === 'water' || /^(crowd|walkers)/.test(o.name) || o.name === 'teams') m.hide.push(o)
       else if (o.isPoints) m.hide.push(o)
     })
     if (!m.hide.some((o) => o.name === 'water')) {
@@ -517,6 +518,32 @@ function Rig({ grade, refs }) {
     sun.intensity = grade.sunIntensity
     sun.target.position.set(0, 20, 0)
     sun.target.updateMatrixWorld()
+    // nothing that throws a shadow ever moves, only the sun: the shadow map is drawn again when the sun has
+    // really turned (and for the first frames, while things arrive), not on every frame
+    if (st.shN === undefined) {
+      st.shN = 0
+      st.shDir = new Vector3(9, 9, 9)
+      gl.shadowMap.autoUpdate = false
+    }
+    st.shN++
+    if (st.shKids !== scene.children.length || st.shN < 4) {
+      st.shKids = scene.children.length
+      st.shDir.set(9, 9, 9)
+    }
+    if (st.shDir.distanceToSquared(v.sun) > (IS_COARSE ? 1.6e-4 : 1e-6) && (!IS_COARSE || st.shN % 4 === 0 || st.shN < 8)) {
+      st.shDir.copy(v.sun)
+      gl.shadowMap.needsUpdate = true
+    }
+    // inside the bowl nothing of the site outside can be seen: it is not drawn at all
+    const inside = camera.position.y < 62 && Math.hypot(camera.position.x, camera.position.z) < 125
+    if (st.inside !== inside && SU.stats) {
+      st.shDir.set(9, 9, 9)
+      st.inside = inside
+      scene.traverse((o) => {
+        if (/^(ground|grass|water|paving|poles|text|bowl2|pitch2|crowd2|walkers-out|palm-.*)$/.test(o.name)) o.visible = !inside
+        else if (o.name === 'teams' || o.name === 'pitchside') o.visible = true
+      })
+    }
 
     const hemi = hemiRef.current
     hemi.color.copy(grade.hemiSky)
@@ -623,11 +650,11 @@ function Rig({ grade, refs }) {
     // adaptive resolution: protect the frame rate on weaker GPUs
     st.dprAvg += (dt - st.dprAvg) * 0.04
     st.dprN++
-    if (st.dprN > 90) {
+    if (st.dprN > (IS_COARSE ? 28 : 90)) {
       st.dprN = 0
       if (st.dprAvg > 0.032 && st.dpr <= 1 && post) post.on = false
-      if (st.dprAvg > 0.032 && st.dpr > 0.85) {
-        st.dpr = Math.max(0.85, st.dpr - 0.25)
+      if (st.dprAvg > (IS_COARSE ? 0.024 : 0.032) && st.dpr > (IS_COARSE ? 0.75 : 0.85)) {
+        st.dpr = Math.max(IS_COARSE ? 0.75 : 0.85, st.dpr - 0.25)
         setDpr(st.dpr)
       } else if (st.dprAvg < 0.0175 && st.dpr < st.dprMax) {
         st.dpr = Math.min(st.dprMax, st.dpr + 0.25)
@@ -691,17 +718,17 @@ export default function StadiumScene() {
     <Canvas
       className="stage stage-project"
       shadows
-      dpr={[1, Math.min(2, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1)]}
+      dpr={[1, Math.min(IS_COARSE ? 1.5 : 2, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1)]}
       camera={{ fov: 24, near: 10, far: 42000, position: start }}
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false }}
-      onCreated={({ gl, scene }) => {
+      onCreated={({ gl, scene, camera }) => {
         gl.setClearColor('#000000')
         gl.toneMapping = NeutralToneMapping
         gl.toneMappingExposure = 1
-        gl.shadowMap.type = PCFSoftShadowMap
+        gl.shadowMap.type = IS_COARSE ? PCFShadowMap : PCFSoftShadowMap
         scene.background = null
         if (typeof window !== 'undefined' && /[?&]debug\b/.test(window.location.search))
-          window.__stadium = { SU, gl, scene, THREE, sj, samplePath, ORBIT_START, world: stadiumWorld, load: stadiumLoad }
+          window.__stadium = { SU, gl, scene, camera, THREE, sj, samplePath, ORBIT_START, world: stadiumWorld, load: stadiumLoad }
       }}
     >
       <fogExp2 ref={refs.fogRef} attach="fog" args={['#e9d2a8', 0.0004]} />

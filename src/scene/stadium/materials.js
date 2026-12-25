@@ -10,6 +10,9 @@ import { Color, DoubleSide, Matrix4, MeshStandardMaterial, Vector3 } from 'three
 // ─────────────────────────────────────────────────────────────────────────────
 
 // uniforms shared by every material of the scene (written once per frame by the rig)
+// a phone gets the same surfaces with less noise in them
+export const LITE = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
+
 export const SU = {
   uTime: { value: 0 },
   uNight: { value: 0 }, // 0 day … 1 the red-lit night
@@ -53,7 +56,7 @@ vec3 noised(vec2 x){
 }
 vec3 fbmd(vec2 p){
   float a = 0.5, fr = 1.0; vec3 s = vec3(0.0);
-  for(int i = 0; i < 4; i++){
+  for(int i = 0; i < OCT; i++){
     vec3 n = noised(p * fr + vec2(float(i) * 17.1, float(i) * 9.2));
     s += a * vec3(n.x, n.yz * fr);
     fr *= 2.03; a *= 0.5;
@@ -64,6 +67,14 @@ float fbm1(vec2 p){ return fbmd(p).x; }
 
 // triplanar height + world-space gradient of the surface grain
 float grain3(vec3 p, vec3 n, float sc, out vec3 g){
+#ifdef LITE
+  // on a phone: only the axis the face looks along, a third of the work
+  vec3 m = abs(n); vec3 q;
+  if (m.y >= m.x && m.y >= m.z) { q = fbmd(p.xz * sc); g = vec3(q.y, 0.0, q.z) * sc; }
+  else if (m.x >= m.z) { q = fbmd(vec2(p.z, p.y) * sc); g = vec3(0.0, q.z, q.y) * sc; }
+  else { q = fbmd(vec2(p.x, p.y) * sc); g = vec3(q.y, q.z, 0.0) * sc; }
+  return q.x;
+#endif
   vec3 w = pow(abs(n), vec3(4.0)); w /= (w.x + w.y + w.z + 1e-4);
   vec3 a = fbmd(p.xz * sc);            // top / bottom
   vec3 b = fbmd(vec2(p.z, p.y) * sc);  // faces looking along x
@@ -91,7 +102,7 @@ function patch(mat, { pars = '', body = '', emissive = '', keep = 0, flood = 0, 
       .replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;')
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${NOISE}\n${pars}`)
+      .replace('#include <common>', `#include <common>\n${LITE ? '#define LITE\n#define OCT 3\n' : '#define OCT 4\n'}${NOISE}\n${pars}`)
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
@@ -166,9 +177,6 @@ function clay() {
       col = mix(col, cDark, 0.38 * strata * (1.0 - top) * (0.4 + hgt));
       // wind-blown dust settles on the upward faces
       col = mix(col, vec3(0.74, 0.64, 0.50), 0.6 * top * (0.55 + 0.45 * coarse));
-      // hairline cracks
-      float cr = 1.0 - smoothstep(0.0, 0.035, abs(fbm1(vWP.xz * 0.35 + vWP.y * 0.2) - 0.5));
-      col *= 1.0 - 0.3 * cr * fade;
       // the undersides over the stands are smooth, pale plaster
       col = mix(col, vec3(0.44, 0.40, 0.35) * (0.9 + 0.2 * hgt), smoothstep(0.3, 0.6, -nW.y));
       diffuseColor.rgb = col;

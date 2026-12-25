@@ -3,6 +3,7 @@ import { Color } from 'three'
 
 // Uniforms shared by every material on the monument. They are driven by the colour
 // script (grade.js) so the "last light" line can climb the tower as night falls.
+export const shadows = { dirty: true } // set when something that throws a shadow arrives
 export const duskUniforms = {
   uDuskMix: { value: 0 },
   uTermY: { value: -20 },

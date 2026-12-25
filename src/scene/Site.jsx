@@ -6,22 +6,27 @@ import {
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { applyDusk, loadEarth } from './earth'
-import { duskUniforms } from './world'
+import { duskUniforms, shadows } from './world'
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  WHAT STANDS AROUND THE MALWIYA
 //  The minaret never stood in an empty desert: it stands on the axis of the Great Mosque of Samarra (9th c.),
 //  about 27 m outside its wall. What is left of the mosque is that wall: a baked-brick rectangle of about
-//  240 × 156 m, some 10 m high and 2.6 m thick, held by half-round towers all the way round, with doors
+//  239 × 156 m, some 10 m high and 2.6 m thick, held by half-round towers all the way round, with doors
 //  between them. It is drawn here to those measures, in the same brick as the minaret. Then the ground it
 //  stands on: dry scrub, and the birds that circle the top.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const W = 156
-const L = 240
+const L = 239
 const H = 10.5
 const T = 2.65
-const Z0 = -48 // the face of the wall toward the minaret
+const Z0 = -43.4 // the face of the wall toward the minaret: 27.25 m from the edge of its square base
+// The minaret stands on the long axis of the mosque, opposite the qibla, with its square base parallel to the
+// wall and its stairs on the side of the wall. In the model that side looks 18.8° off the scene's own axes, so
+// the whole mosque is turned to it. (The same turn is written into the shaders: SITE in earth.js.)
+const TURN = 2.8135
+const CENTRE = 0.85
 export const MOSQUE = { x: W / 2, z0: Z0, z1: Z0 - L }
 const TILE = 0.33 // texture tiles per metre, as on the model
 
@@ -59,12 +64,12 @@ function walls() {
   const parts = []
   const r = rng(7)
   // one side of the rectangle, along x, centred; `at` puts it in its place
-  const side = (len, bays, at) => {
+  const side = (len, bays, doors, at) => {
     const step = len / bays
     for (let i = 0; i < bays; i++) {
       const c = -len / 2 + step * (i + 0.5)
       const h = H - r() * 0.35
-      const door = i % 3 === 1
+      const door = doors.includes(i)
       const own = []
       if (door) {
         const dw = 2.8
@@ -84,10 +89,12 @@ function walls() {
     }
   }
   const cz = Z0 - L / 2
-  side(W, 10, (g) => g.translate(0, 0, Z0 - T / 2))
-  side(W, 10, (g) => g.rotateY(Math.PI).translate(0, 0, Z0 - L + T / 2))
-  side(L, 15, (g) => g.rotateY(Math.PI / 2).translate(W / 2 - T / 2, 0, cz))
-  side(L, 15, (g) => g.rotateY(-Math.PI / 2).translate(-W / 2 + T / 2, 0, cz))
+  // 44 half-round towers (one at each corner) and 16 doors: three toward the minaret, two in the qibla wall,
+  // six on the east, five on the west
+  side(W, 9, [1, 4, 7], (g) => g.translate(0, 0, Z0 - T / 2))
+  side(W, 9, [3, 5], (g) => g.rotateY(Math.PI).translate(0, 0, Z0 - L + T / 2))
+  side(L, 13, [2, 4, 6, 8, 10], (g) => g.rotateY(Math.PI / 2).translate(W / 2 - T / 2, 0, cz))
+  side(L, 13, [1, 3, 5, 7, 9, 11], (g) => g.rotateY(-Math.PI / 2).translate(-W / 2 + T / 2, 0, cz))
   for (const x of [-1, 1]) for (const z of [Z0 - T / 2, Z0 - L + T / 2]) parts.push(tower(2.5, H + 0.35).translate(x * (W / 2 - T / 2), 0, z))
   // inside, the stumps of the piers that carried the roof, in rows, most of them gone
   for (let i = 0; i < 24; i++)
@@ -204,15 +211,16 @@ export default function Site() {
       const m = new Mesh(walls(), mat)
       m.castShadow = m.receiveShadow = true
       setWall(m)
+      setTimeout(() => (shadows.dirty = true), 80)
     })
     return () => {
       dead = true
     }
   }, [gl])
   return (
-    <>
+    <group rotation-y={TURN} position-z={CENTRE}>
       <primitive object={rest} />
       {wall && <primitive object={wall} />}
-    </>
+    </group>
   )
 }
