@@ -1,7 +1,7 @@
-import { THEMES, cycleTheme, useTheme } from '../night'
+import { toggleTheme, useTheme } from '../theme'
 import { useI18n } from '../i18n'
 
-// The theme switch: day → night (moonlit, rain) → dark (black and earth-amber light) → day.
+// The theme switch: dark (black and earth-amber light) ↔ day.
 // One small button on the sound / language rail; the icon and the word say which one is on.
 const ICON = {
   // a sun
@@ -24,30 +24,26 @@ const ICON = {
       <circle cx="12" cy="12" r="5.2" fill="currentColor" />
     </>
   ),
-  // the moon
-  night: (
-    <path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.4 8.4 0 1 0 10.8 10.8Z" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-  ),
 }
 
-export default function NightToggle() {
+export default function ThemeToggle() {
   const theme = useTheme()
   const { ui } = useI18n()
-  const next = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]
-  const label = { day: ui.themeDay, dark: ui.themeDark, night: ui.themeNight }
+  const next = theme === 'dark' ? 'day' : 'dark'
+  const label = { day: ui.themeDay, dark: ui.themeDark }
   return (
     <button
-      className={`night-btn${theme !== 'day' ? ' is-on' : ''}`}
+      className={`theme-btn${theme !== 'day' ? ' is-on' : ''}`}
       data-theme={theme}
       type="button"
       aria-label={`${label[theme]} — ${ui.themeNext}: ${label[next]}`}
       title={`${label[theme]} → ${label[next]}`}
-      onClick={cycleTheme}
+      onClick={toggleTheme}
     >
       <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
         {ICON[theme]}
       </svg>
-      <span className="night-label">{label[theme]}</span>
+      <span className="theme-label">{label[theme]}</span>
     </button>
   )
 }

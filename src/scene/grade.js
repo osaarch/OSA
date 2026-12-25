@@ -33,38 +33,6 @@ export const SUN_AZ_START = 0.38
 export const SUN_AZ_END = 2.05
 export const sunAzimuth = (u) => lerp(SUN_AZ_START, SUN_AZ_END, u)
 
-// NIGHT MODE — moonlit, rainy darkness instead of the late afternoon. It fades to the same
-// black at the end of the journey, so the menu still arrives on pure black.
-const N_HORIZON = c('#22252b')
-const N_ZENITH = c('#06080a')
-const N_MOON = c('#c6cad2')
-const N_HEMI_SKY = c('#3b3e45')
-const N_HEMI_GROUND = c('#15171a')
-const N_GROUND = c('#34363a')
-const tmpN = new Color()
-
-function nightBlend(u, g, nm) {
-  const live = 1 - smoothstep(0.9, 0.995, u)
-  const lerpCol = (a, b) => a.lerp(b, nm)
-  lerpCol(g.skyHorizon, tmpN.copy(N_HORIZON).multiplyScalar(live))
-  lerpCol(g.skyZenith, tmpN.copy(N_ZENITH).multiplyScalar(live))
-  g.fog.copy(g.skyHorizon).multiplyScalar(0.92)
-  g.fogDensity = lerp(g.fogDensity, 0.0011, nm)
-  lerpCol(g.sunColor, N_MOON)
-  g.sunIntensity = lerp(g.sunIntensity, 2.1 * live, nm)
-  g.sunElevation = lerp(g.sunElevation, 0.7, nm)
-  lerpCol(g.hemiSky, N_HEMI_SKY)
-  lerpCol(g.hemiGround, N_HEMI_GROUND)
-  g.hemiIntensity = lerp(g.hemiIntensity, 1.05 * live, nm)
-  g.fillIntensity = lerp(g.fillIntensity, 0.05 * live, nm)
-  lerpCol(g.ground, tmpN.copy(N_GROUND).multiplyScalar(live))
-  g.glow = lerp(g.glow, 0.55 * live, nm)
-  g.duskMix = lerp(g.duskMix, 0, nm)
-  g.dust = lerp(g.dust, 0.35 * live, nm)
-  g.night = lerp(g.night, 1, nm)
-  g.dusk = lerp(g.dusk, 1, nm)
-}
-
 // DARK THEME — two colours only: black, and a warm earth-toned light (the colour of lit adobe, not of
 // gold). The sky, the dunes and the air are black; one low amber light rakes the monument, so the
 // Malwiya alone is seen — its earth and its spiral lit out of the dark. It fades to the same black at the
@@ -124,7 +92,7 @@ export function createGrade() {
   }
 }
 
-export function gradeAt(u, g, nm = 0, dm = 0) {
+export function gradeAt(u, g, dm = 0) {
   const dusk = smoothstep(0.44, 0.84, u)
   const night = smoothstep(0.72, 0.985, u)
   g.dusk = dusk
@@ -153,7 +121,6 @@ export function gradeAt(u, g, nm = 0, dm = 0) {
   g.duskMix = smoothstep(0.4, 0.54, u)
   g.termY = lerp(-16, 72, Math.pow(clamp((u - 0.52) / 0.465), 1.3))
   g.dust = 1 - smoothstep(0.55, 0.9, u)
-  if (nm > 0.001) nightBlend(u, g, nm)
   g.dark = 0
   if (dm > 0.001) darkBlend(u, g, dm)
   return g

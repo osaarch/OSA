@@ -76,8 +76,8 @@
 html.is-intro {
   --hud-in: 0;
 }
-/* DAY — the site is white: white ground, black ink. Night and Dark keep the black site. */
-html:not(.is-night):not(.is-dark) {
+/* DAY — the site is white: white ground, black ink. Dark is the black site. */
+html:not(.is-dark) {
   --bg: #ffffff;
   --ink: #000000;
   --ink-2: rgba(0, 0, 0, 0.78);
@@ -357,11 +357,11 @@ html.is-loading .stage {
   opacity: 1;
   outline: none;
 }
-/* the teaser's dark brown ink is for the sand-coloured day; in the night and dark themes it is white */
-html:is(.is-night, .is-dark) .intro {
+/* the teaser's dark brown ink is for the sand-coloured day; in the dark theme it is white */
+html.is-dark .intro {
   color: #ffffff;
 }
-html:is(.is-night, .is-dark) .intro-skip {
+html.is-dark .intro-skip {
   color: #ffffff;
 }
 html.is-intro.is-started .intro-skip {
@@ -392,7 +392,7 @@ html.is-intro.is-started .intro-skip {
 }
 .sound,
 .lang,
-.night-btn {
+.theme-btn {
   display: flex;
   align-items: center;
   gap: 1.1em;
@@ -413,17 +413,17 @@ html.is-intro.is-started .intro-skip {
 /* hovering (or keyboard focus) only brightens them — no line under the words */
 .sound:hover,
 .lang:hover,
-.night-btn:hover,
+.theme-btn:hover,
 .sound:focus-visible,
 .lang:focus-visible,
-.night-btn:focus-visible {
+.theme-btn:focus-visible {
   opacity: 1;
   outline: none;
 }
-.night-btn {
+.theme-btn {
   gap: 0.9em;
 }
-.night-btn svg {
+.theme-btn svg {
   display: block;
   flex: none;
 }
@@ -537,12 +537,12 @@ html.is-intro.is-started .intro-skip {
 }
 .app:not([data-view='home']) .sound,
 .app:not([data-view='home']) .lang,
-.app:not([data-view='home']) .night-btn {
+.app:not([data-view='home']) .theme-btn {
   color: var(--ink-2);
 }
 .app:not([data-view='home']) .sound:hover,
 .app:not([data-view='home']) .lang:hover,
-.app:not([data-view='home']) .night-btn:hover {
+.app:not([data-view='home']) .theme-btn:hover {
   color: var(--ink);
 }
 html.is-loading .ctl {
@@ -552,11 +552,11 @@ html.is-loading .ctl {
   z-index: 110; /* above the loader (100), so the language can be chosen on the "enter" screen too */
 }
 html.is-loading .ctl .lang,
-html.is-loading .ctl .night-btn {
+html.is-loading .ctl .theme-btn {
   visibility: visible;
   color: #8f8472;
 }
-html.is-loading .ctl .night-btn.is-on {
+html.is-loading .ctl .theme-btn.is-on {
   color: #ffffff;
 }
 html.is-loading .ctl .lang span.is-on {
@@ -1540,7 +1540,7 @@ html[lang='ar'] .site-foot {
     transform: rotate(-42deg);
     opacity: 0.85;
   }
-  .night-btn,
+  .theme-btn,
   .lang {
     min-height: 40px;
   }
@@ -1558,7 +1558,7 @@ html[lang='ar'] .site-foot {
     left: auto;
     right: -4px;
   }
-  .night-label {
+  .theme-label {
     display: none;
   }
   .ctl-pair {
@@ -1725,7 +1725,7 @@ html:not(.pj-ready) .pj-back {
 /* on a 3D project the wordmark and the sound button follow the light: dark ink by day, cream by night */
 html.pj-ready .menu a,
 html.pj-ready .app .sound,
-html.pj-ready .app .night-btn,
+html.pj-ready .app .theme-btn,
 html.pj-ready .app .lang {
   color: #4b3e2b; /* fallback */
   color: color-mix(in srgb, #000 var(--pj-tint), color-mix(in srgb, #4b3e2b calc((1 - var(--pj-ink, 0)) * 100%), #ffffff));
@@ -1734,7 +1734,7 @@ html.pj-ready .menu a {
   transition: color 0.7s ease, opacity 0.7s ease, transform 0.9s var(--ease);
 }
 html.pj-ready .app .sound,
-html.pj-ready .app .night-btn,
+html.pj-ready .app .theme-btn,
 html.pj-ready .app .lang {
   transition: color 0.7s ease, border-color 0.4s, opacity 0.6s;
 }
@@ -2341,16 +2341,6 @@ html[lang='ar'] .works-list a {
   opacity: 0.55;
 }
 
-/* ── Night mode: rain on the screen ────────────────────────────────────────── */
-.rain {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 34; /* over the pages, under the wordmark and the controls */
-  pointer-events: none;
-}
-
 /* ── justified text ────────────────────────────────────────────────────────────
    Every paragraph is set as a block: the lines of a paragraph end on the same edge instead of
    one line running further than the next (the last line of a paragraph just ends). Headings,
@@ -2846,7 +2836,7 @@ html[lang='ar'] .wc-tiles {
   width: 100%;
   aspect-ratio: 1400 / 1444;
 }
-:root:not(.is-night):not(.is-dark) .sp-plan {
+:root:not(.is-dark) .sp-plan {
   filter: invert(1);
 }
 .sp-plan {
@@ -2934,10 +2924,10 @@ html[lang='ar'] .sp-name-shrine {
 /* ── DAY: the corner marks stay readable over photographs ─────────────────────
    On the white site they are black; over a photograph (a project's cover) the blend turns them light. */
 /* (the home journey and a 3D project's flight have their own ink, so the blend is only for flat pages) */
-html:not(.is-night):not(.is-dark):not(.is-intro):is(:not(.pj-ready), .pj-done) :is(.menu, .ctl, .back) {
+html:not(.is-dark):not(.is-intro):is(:not(.pj-ready), .pj-done) :is(.menu, .ctl, .back) {
   mix-blend-mode: difference;
 }
-html:not(.is-night):not(.is-dark):not(.is-intro):is(:not(.pj-ready), .pj-done) :is(.menu a, .ctl .sound, .ctl .lang, .ctl .night-btn, .back) {
+html:not(.is-dark):not(.is-intro):is(:not(.pj-ready), .pj-done) :is(.menu a, .ctl .sound, .ctl .lang, .ctl .theme-btn, .back) {
   color: #ffffff;
 }
 /* a cover photograph carries its own white type, whatever the theme */

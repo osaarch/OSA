@@ -8,12 +8,10 @@ import Loader from './ui/Loader'
 import Intro from './ui/Intro'
 import SoundToggle from './ui/SoundToggle'
 import LangToggle from './ui/LangToggle'
-import NightToggle from './ui/NightToggle'
-import Rain from './ui/Rain'
+import ThemeToggle from './ui/ThemeToggle'
 import { useI18n } from './i18n'
 import { Arrow } from './ui/Arrow'
 import { audio, createEngine, homeMood, renderOffline } from './audio'
-import { setRainZone } from './night'
 import { findProduct, findProject } from './content'
 import Osa from './pages/Osa'
 import Works from './pages/Works'
@@ -97,7 +95,6 @@ export default function App() {
     const was = prevView.current
     prevView.current = route.name
     world.paused = route.name !== 'home'
-    setRainZone(0) // every page starts dry; the journey that is on screen brings the rain back
 
     if (route.name === 'home') {
       setSceneWanted(true)
@@ -245,12 +242,10 @@ export default function App() {
       <div className="ctl">
         <SoundToggle />
         <div className="ctl-pair">
-          <NightToggle />
+          <ThemeToggle />
           <LangToggle />
         </div>
       </div>
-
-      <Rain />
 
       <Loader active={route.name === 'home'} failed={failed} />
       {failed && route.name === 'home' && <p className="webgl-note">{ui.noWebgl}</p>}

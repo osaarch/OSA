@@ -159,20 +159,13 @@ project page starts on the same left edge (right edge in Arabic) — see the las
   falling-sand texture. The wind/sand fades away at OSA / WORKS and only the music
   stays. The "Sound on/off" button is always in the top-right corner; the choice is remembered. Tune the mood in
   `src/audio.js` (scale `CENTS`, `CHORDS`, phrase rhythm in `phrase()`).
-* **Three themes:** the small button next to the sound button (also on the "Enter" screen) cycles **Day → Dark → Night**
-  and the choice is remembered (`?theme=day|dark|night` forces one — handy for sharing a link).
-  * **Day** — the usual look: sand, earth and the late-afternoon light (the stadium's journey still runs golden → dusk →
+* **Two themes:** the small button next to the sound button (also on the "Enter" screen) switches **Dark ↔ Day**
+  and the choice is remembered (`?theme=dark|day` forces one — handy for sharing a link).
+  * **Dark** — the default: black, and one warm earth-toned light on the monument and in the stadium's glazing
+    (`darkBlend()` in `src/scene/grade.js` and `src/scene/stadium/grade.js`; the shaders darken through `uDark`).
+  * **Day** — white, with sand, earth and the late-afternoon light (the stadium's journey still runs golden → dusk →
     red night → black on its own).
-  * **Dark** — "the mysterious one": no fire and no red; the monument, the stadium, the ground, the river and the palms are
-    all black under a moonless, smoky mist, with a low cold light that only rims their edges (`darkBlend()` in
-    `src/scene/grade.js` and `src/scene/stadium/grade.js`; the shaders darken through the `uDark` uniform).
-  * **Night** — a moonlit, rainy night: a dark blue sky with a moon, rain on the screen (`src/ui/Rain.jsx`) and rain in the
-    soundtrack (`rain` layer in `src/audio.js`); on the stadium the bowl glows red and the glazing lights sky-blue
-    (`nightBlend()` in the same two files).
-  The store and the easing are in `src/night.js`; the button is `src/ui/NightToggle.jsx`.
-  **The rain only belongs to the entry journeys:** it falls (and sounds) while the Malwiya / stadium journey is on
-  screen, fades out when the screen goes black, and never appears on OSA, WORKS or the project pages
-  (`setRainZone()` in `src/night.js`, called by both journeys' frame loops and reset on every page change).
+  The store and the easing are in `src/theme.js`; the button is `src/ui/ThemeToggle.jsx`.
 * Visitors who land directly on a project page never download the 3D engine.
 * If WebGL is unavailable the interface still works (black background, OSA / WORKS, all pages).
 * Resolution adapts automatically on slower GPUs; the renderer idles completely on the black screen.

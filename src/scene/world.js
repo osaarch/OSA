@@ -9,7 +9,7 @@ export const duskUniforms = {
   uTermY: { value: -20 },
   uTermSoft: { value: 9 },
   uTime: { value: 0 },
-  uLamp: { value: 0 }, // 0 … 1 the lamps on the ground round the monument (the dark and night themes)
+  uLamp: { value: 0 }, // 0 … 1 the lamps on the ground round the monument (the dark theme)
   uLampC: { value: new Color('#ffcb98') },
 }
 

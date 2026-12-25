@@ -36,7 +36,7 @@ import Foliage from './Foliage'
 import Life from './Life'
 import { createMaterials, SU } from './materials'
 import { createGrade, gradeAt, sunAzimuth } from './grade'
-import { dark, setRainZone, stepNight, themeBusy } from '../../night'
+import { stepTheme, themeBusy } from '../../theme'
 import { samplePath, ORBIT_START } from './path'
 import { CHAPTERS, sj, stadiumLoad, stadiumWorld } from './state'
 import { clamp, smoothstep, stepJourney } from '../../journey'
@@ -428,11 +428,9 @@ function Rig({ grade, refs }) {
     const t = clock.elapsedTime
 
     const moved = stepJourney(dt, 7.4, sj) || themeBusy()
-    const nm = stepNight()
-    const dk = dark.v
+    const dk = stepTheme()
     const u = sj.current
-    gradeAt(u, grade, nm, dk)
-    setRainZone(1 - grade.black) // night rain only falls during the journey, never on the black page after it
+    gradeAt(u, grade, dk)
 
     // soundtrack: a modern groove from the first bar (kick, darbuka, shaker under a pad and a plucked
     // arpeggio), then clapping, a roaring crowd, fills and brass as the stands fill, a whistle as they
@@ -567,7 +565,7 @@ function Rig({ grade, refs }) {
     sm.uGlow.value = grade.glow
     sm.uTime.value = t
     sm.uClouds.value = (1 - grade.night) * (1 - grade.black)
-    sm.uStars.value = grade.night * (1 - nm) * (1 - grade.black)
+    sm.uStars.value = grade.night * (1 - grade.black)
 
     SU.uTime.value = t
     SU.uNight.value = grade.redLight
@@ -613,7 +611,7 @@ function Rig({ grade, refs }) {
       gu.uMouseVel.value.set(st.vx * vclamp, st.vy * vclamp)
       gu.uParallax.value.set(st.px, -st.py)
       gu.uLight.value.set('#f3e4c2').lerp(GRAIN_DARK_LIGHT, dk)
-      gu.uDark.value.set('#8f7650').lerp(gu.uLight.value, Math.max(grade.night, nm, dk))
+      gu.uDark.value.set('#8f7650').lerp(gu.uLight.value, Math.max(grade.night, dk))
     }
 
     // DOM overlays (CSS variables, no React)
@@ -623,7 +621,7 @@ function Rig({ grade, refs }) {
       root.classList.toggle('pj-done', grade.black > 0.98) // the journey is over: the page below is flat
       root.style.setProperty('--pj-logo', smoothstep(0.984, 1.0, u).toFixed(3))
       root.style.setProperty('--pj-hud', (1 - smoothstep(0.9, 0.968, u)).toFixed(3))
-      root.style.setProperty('--pj-ink', u > 0.46 || nm > 0.5 || dk > 0.5 ? '1' : '0')
+      root.style.setProperty('--pj-ink', u > 0.46 || dk > 0.5 ? '1' : '0')
     }
     st.hudT += dt
     if (st.hudT > 0.06) {

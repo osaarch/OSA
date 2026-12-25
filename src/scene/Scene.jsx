@@ -11,7 +11,7 @@ import Dust from './Dust'
 import Veil from './Veil'
 import Grains from './Grains'
 import { createGrade, gradeAt, sunAzimuth } from './grade'
-import { dark, setRainZone, stepNight, themeBusy } from '../night'
+import { stepTheme, themeBusy } from '../theme'
 import { samplePath, lensShift } from './path'
 import { duskUniforms, INTRO_LEN, loadState, world, shadows } from './world'
 import { clamp, journey, readScrollProgress, smootherstep, smoothstep, stepJourney } from '../journey'
@@ -145,14 +145,13 @@ function Rig({ grade, refs }) {
     if (!world.introDone) journey.target = 0 // the journey waits for the dust to clear
 
     const moved = stepJourney(dt) || themeBusy()
-    const nm = stepNight()
-    const dk = dark.v
+    const dk = stepTheme()
     const u = journey.current
     const settledBlack = u >= 0.9995 && journey.target >= 0.9995 && !moved
     if (settledBlack && world.forceFrames <= 0) return
 
     // ── 1. colour script ────────────────────────────────────────────────────
-    gradeAt(u, grade, nm, dk)
+    gradeAt(u, grade, dk)
 
     // ── 2. pointer: smoothed parallax + a fast "cursor wind" with velocity ──
     st.px += (st.mx - st.px) * (1 - Math.exp(-dt * 3.0))
@@ -264,11 +263,11 @@ function Rig({ grade, refs }) {
     sm.uSunDir.value.copy(v.sun)
     sm.uGlow.value = grade.glow
     sm.uTime.value = t
-    sm.uClouds.value = 1 - Math.max(smoothstep(0.72, 0.95, u), dk, nm * 0.55)
+    sm.uClouds.value = 1 - Math.max(smoothstep(0.72, 0.95, u), dk)
     sm.uStars.value = dk * (1 - smoothstep(0.85, 0.97, u))
     duskUniforms.uTime.value = t
-    duskUniforms.uLamp.value = Math.max(dk, 0.7 * nm) * (1 - smoothstep(0.9, 0.99, u))
-    birdInk.value.set('#2a231a').lerp(BIRD_DARK, Math.max(dk, nm))
+    duskUniforms.uLamp.value = dk * (1 - smoothstep(0.9, 0.99, u))
+    birdInk.value.set('#2a231a').lerp(BIRD_DARK, dk)
 
     groundMat.current.color.copy(grade.ground)
     groundUniforms.uSpec.value = 1 - dk
@@ -283,7 +282,7 @@ function Rig({ grade, refs }) {
     dm.uOpacity.value = 0.3 * grade.dust * clamp(grade.sunIntensity / 2.5, 0, 1)
 
     // ── 5. storm veil + sand grains (both react to the cursor) ──────────────
-    const inkL = Math.max(nm, dk) // Day ends in white, so its ink stays dark; Night and Dark go light with the sky
+    const inkL = dk // Day ends in white, so its ink stays dark; Dark goes light with the sky
     veilMesh.current.visible = storm > 0.012
     if (veilMesh.current.visible) {
       const vu = veilMat.current.uniforms
@@ -315,7 +314,6 @@ function Rig({ grade, refs }) {
     const menu = smoothstep(0.865, 0.985, u)
     const intro = 1 - smoothstep(0.0, 0.055, u)
     const black = smoothstep(0.94, 0.997, u)
-    setRainZone(1 - black) // night rain only falls during the journey, not on the black menu screen
     if (moved || world.forceFrames > 0) {
       root.style.setProperty('--p', u.toFixed(4))
       root.style.setProperty('--menu', menu.toFixed(4))
