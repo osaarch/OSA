@@ -186,3 +186,14 @@ project page starts on the same left edge (right edge in Arabic) — see the las
 To use your own domain later, add it under Settings → Pages → Custom domain.
 
 Contact details shown on the OSA page are in `src/content.js` (`profile.contact`).
+
+## Form-generation drawings
+
+Every project shows how its form came about with the same drawing (`src/ui/FormGen.jsx`, renderer in
+`src/ui/formEngine.js`): lines only, in the ink of the page (white on Dark, black on Day), turning and stepping by itself.
+A project gets one with `form: '<name>'` and a `formGeneration` list (title + text per step) in `src/content.js`; the
+geometry is `src/assets/form/<name>.json`, made by the scripts in `tools/form/`:
+
+    node tools/form/dump.mjs        # reads the .glb models into plain JSON (paths at the top of the file)
+    cd tools/form && python3 stadium.py st.json && python3 podium.py po.json && python3 gates.py
+

@@ -1957,27 +1957,10 @@ html.pj-ready .app .lang {
   stroke: var(--line);
   stroke-width: 1;
 }
-.gd-mass {
-  fill: color-mix(in srgb, var(--ink) 20%, transparent);
-}
 .gd-plaza {
   fill: var(--bg);
   stroke: var(--ink-3);
   stroke-width: 0.9;
-}
-.gd-ring {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1;
-}
-.gd-dash {
-  fill: none;
-  stroke: var(--ink-3);
-  stroke-width: 1;
-  stroke-dasharray: 2 3;
-}
-.gd-block {
-  fill: color-mix(in srgb, var(--ink) 36%, transparent);
 }
 .gd-text {
   fill: var(--ink);
@@ -2023,38 +2006,7 @@ html[lang='ar'] .prog-list p {
   font-size: 15px;
   line-height: 1.95;
 }
-.p-comp > .p-h3 {
-  margin-bottom: 1em;
-}
-.p-comp > .body {
-  margin-bottom: clamp(24px, 4.5vh, 48px);
-}
-.p-comp ol {
-  grid-template-columns: repeat(3, 1fr);
-}
-.p-comp li .gd {
-  margin-top: 1.4em;
-}
-.st-tag {
-  display: block;
-  margin-top: 1.4em;
-  font-size: 10px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-html[lang='ar'] .st-tag {
-  letter-spacing: 0;
-  font-size: 13px;
-  text-transform: none;
-}
 @media (max-width: 900px) {
-  .p-comp ol {
-    grid-template-columns: 1fr;
-  }
-  .p-comp li {
-    max-width: 31rem;
-  }
 }
 
 .logo-img {
@@ -2109,20 +2061,6 @@ html[lang='ar'] .p-logo-row {
 }
 .p-steps {
   margin: 0 var(--pad) clamp(40px, 7vh, 84px) calc(var(--rail) + var(--pad));
-}
-.p-video {
-  margin: 0 0 clamp(24px, 4.5vh, 52px);
-  background: var(--surface);
-}
-.p-video video {
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  background: var(--surface);
 }
 .p-steps ol {
   list-style: none;
@@ -2641,93 +2579,9 @@ html[lang='ar'] .wc-tiles {
 .pd-still {
   width: min(100%, 760px);
 }
-.pd-figure {
-  margin: clamp(36px, 7vh, 84px) var(--pad) 0 calc(var(--rail) + var(--pad));
-  max-width: 980px;
-}
-.pc {
-  margin: 0;
-}
-.pc-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.pc-part {
-  stroke: #000;
-  stroke-width: 1.4;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-  transition: opacity 0.9s ease, transform 1.3s var(--ease);
-}
-.pc-cap {
-  position: relative;
-  min-height: 5.6em;
-  margin-top: clamp(14px, 2.5vh, 28px);
-}
-.pc-cap p {
-  position: absolute;
-  inset: 0 0 auto 0;
-  margin: 0;
-  display: grid;
-  gap: 0.6em;
-  opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.7s ease, transform 0.9s var(--ease-out);
-  pointer-events: none;
-}
-.pc-cap p.is-on {
-  opacity: 1;
-  transform: none;
-  transition-delay: 0.25s;
-}
-.pc-cap b {
-  font-size: clamp(14px, 1.2vw, 18px);
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.pc-cap span {
-  max-width: 38em;
-  font-size: clamp(14px, 1vw, 17px);
-  line-height: 1.8;
-  color: var(--ink-2);
-}
-.pc-dots {
-  display: flex;
-  gap: 6px;
-  margin-top: clamp(6px, 1.4vh, 16px);
-}
-.pc-dot {
-  position: relative;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.pc-dot::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
-  border-radius: 50%;
-  background: var(--track);
-  transition: background 0.4s, transform 0.4s;
-}
-.pc-dot.is-on::before {
-  background: var(--ink);
-  transform: scale(1.25);
-}
 
 @media (max-width: 900px) {
-  .pd-view,
-  .pd-figure {
+  .pd-view{
     margin-left: var(--pad);
   }
   .works-choose {
@@ -2790,135 +2644,7 @@ html[lang='ar'] .wc-tiles {
     grid-template-columns: 1fr;
   }
 }
-
-/* ── Four Gates: the hatched aerial view and the animation over it (src/ui/SitePlan.jsx) ── */
-.sp {
-  display: grid;
-  grid-template-columns: minmax(0, 720px) minmax(200px, 290px);
-  grid-template-rows: auto 1fr;
-  column-gap: clamp(24px, 3.4vw, 56px);
-  align-items: start;
-  margin: 0;
-}
-.sp .sp-frame {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-}
-.sp .pc-cap {
-  grid-column: 2;
-  grid-row: 1;
-  margin-top: 0;
-  min-height: 11em;
-}
-.sp .pc-dots {
-  grid-column: 2;
-  grid-row: 2;
-  margin-top: 0.6em;
-}
 @media (max-width: 900px) {
-  .sp {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-  }
-  .sp .sp-frame,
-  .sp .pc-cap,
-  .sp .pc-dots {
-    grid-column: 1;
-    grid-row: auto;
-  }
-  .sp .pc-cap {
-    margin-top: clamp(14px, 2.5vh, 28px);
-    min-height: 9em;
-  }
-}
-.sp-frame {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1400 / 1444;
-}
-:root:not(.is-dark) .sp-plan {
-  filter: invert(1);
-}
-.sp-plan {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transition: opacity 1.2s ease;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 100%);
-}
-.sp-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.sp-frame-line,
-.sp-dome {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3;
-  transition: opacity 0.8s ease;
-}
-.sp-square {
-  fill: color-mix(in srgb, var(--ink) 10%, transparent);
-  stroke: var(--ink);
-  stroke-width: 3.4;
-  stroke-linejoin: miter;
-}
-.sp-square-in {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.8;
-  stroke-linejoin: miter;
-  opacity: 0.8;
-}
-.sp-route {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 4.5;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  transition: stroke-dashoffset 1.7s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-.sp-gate-wrap {
-  transition: transform 1.6s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.7s ease;
-}
-.sp-gate {
-  fill: var(--ink);
-  stroke: var(--bg);
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
-.sp-name {
-  position: absolute;
-  display: grid;
-  gap: 0.2em;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  font-size: clamp(9px, 1.05vw, 13px);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  line-height: 1.25;
-  color: var(--ink);
-  text-shadow: 0 0 5px var(--bg), 0 0 10px var(--bg), 0 0 2px var(--bg);
-  pointer-events: none;
-  transition: opacity 0.8s ease;
-}
-.sp-name-shrine {
-  transform: translate(-100%, -50%);
-  text-align: right;
-  padding-right: 0.6em;
-}
-html[lang='ar'] .sp-name {
-  letter-spacing: 0;
-  text-transform: none;
-  font-size: clamp(11px, 1.2vw, 15px);
-}
-html[lang='ar'] .sp-name-shrine {
-  text-align: left;
-  transform: translate(-100%, -50%);
 }
 
 /* ── DAY: the corner marks stay readable over photographs ─────────────────────
@@ -3257,7 +2983,6 @@ html[lang='ar'] .courses :is(.cs-title, .cs-pack h2, .cs-open h3) {
   .label,
   .st-t,
   .prog-t,
-  .pc-cap b,
   .cap-rich b,
   .cs-title,
   .cs-pack h2,
@@ -3274,10 +2999,127 @@ html[lang='ar'] .courses :is(.cs-title, .cs-pack h2, .cs-open h3) {
 html[lang='ar'] .label {
   font-size: 16px;
 }
-:is(.st-t, .prog-t, .pc-cap b, .wc-tile-t) {
+:is(.st-t, .prog-t, .wc-tile-t) {
   font-size: clamp(17px, 1.35vw, 22px);
 }
 .cap-rich b,
 html[lang='ar'] .cap-rich b {
   font-size: 16px;
+}
+
+/* ── FORM GENERATION: one drawing system for every project (src/ui/FormGen.jsx). Lines only, in the ink of the
+   page; the large view, the words of the step, and every step as a small view that turns along ── */
+.fg {
+  position: relative;
+  margin: 0;
+  color: var(--ink);
+}
+.fg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fg-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 78vh;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.fg-stage:active {
+  cursor: grabbing;
+}
+.fg-cap {
+  min-height: 5.6em;
+  margin: clamp(10px, 2vh, 22px) 0 clamp(14px, 2.6vh, 30px);
+}
+.fg-t {
+  display: block;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(22px, 2vw, 34px);
+  line-height: 1.2;
+}
+.fg-cap p,
+.fg-plain p {
+  margin: 0.55em 0 0;
+  max-width: 46ch;
+  font-size: clamp(15px, 1.1vw, 18px);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.fg-cap > * {
+  animation: capIn 0.9s var(--ease-out) both;
+}
+.fg-cap p {
+  animation-delay: 0.08s;
+}
+.fg .fg-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 18px);
+}
+.fg-row button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.fg-mini {
+  display: block;
+  aspect-ratio: 4 / 3;
+}
+.fg-mt {
+  display: block;
+  margin-top: 0.7em;
+  font-size: clamp(12px, 0.86vw, 14px);
+  line-height: 1.4;
+  opacity: 0.5;
+  transition: opacity 0.6s ease;
+}
+.fg-row button.is-on .fg-mt,
+.fg-row button:hover .fg-mt,
+.fg-row button:focus-visible .fg-mt {
+  opacity: 1;
+}
+.fg-plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+}
+html[lang='ar'] .fg-t {
+  line-height: 1.5;
+}
+@media (max-width: 760px) {
+  .fg-stage {
+    aspect-ratio: 1 / 1;
+  }
+  .fg .fg-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-cap > * {
+    animation: none;
+  }
+}
+.fg .fg-row li {
+  padding: 0;
+}
+/* while the opening title is up, its own Skip is the only one on screen */
+html.is-intro .hud-skip {
+  visibility: hidden;
 }

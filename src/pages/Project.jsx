@@ -1,15 +1,15 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
 import { Frame, Reveal } from '../ui/Frame'
-import { ProgrammeDiagram, StageDiagram } from '../ui/GateDiagrams'
+import { ProgrammeDiagram } from '../ui/GateDiagrams'
 
 import { href } from '../router'
 import { Arrow } from '../ui/Arrow'
 import { clamp } from '../journey'
 import { SJ_VH, sj, stadiumWorld, useStadiumLoad } from '../scene/stadium/state'
 
-// the hatched aerial view with its animation loads only on a project that has one
-const SitePlan = lazy(() => import('../ui/SitePlan'))
+// the form-generation drawing loads only on a project that has one
+const FormGen = lazy(() => import('../ui/FormGen'))
 
 // The project's own 3D journey is loaded on demand (three.js + the model), only for
 // projects that have one (`scene: 'stadium'` in src/content.js).
@@ -94,54 +94,6 @@ function ProgrammeList({ items }) {
         )
       })}
     </ul>
-  )
-}
-
-// A project film (e.g. the stadium's form generation): silent and always running, in a loop. It has no
-// controls and cannot be paused, scrubbed or opened elsewhere; if the browser stops it (a background tab,
-// power saving) it starts again by itself.
-function ProjectVideo({ src, poster, label }) {
-  const ref = useRef(null)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const go = () => {
-      if (el.paused) el.play().catch(() => {})
-    }
-    el.addEventListener('pause', go)
-    el.addEventListener('canplay', go)
-    document.addEventListener('visibilitychange', go)
-    // some phones hold autoplay back until the first touch
-    window.addEventListener('pointerdown', go, { passive: true })
-    window.addEventListener('touchstart', go, { passive: true })
-    go()
-    return () => {
-      el.removeEventListener('pause', go)
-      el.removeEventListener('canplay', go)
-      document.removeEventListener('visibilitychange', go)
-      window.removeEventListener('pointerdown', go)
-      window.removeEventListener('touchstart', go)
-    }
-  }, [src])
-  return (
-    <Reveal as="div" className="p-video">
-      <video
-        ref={ref}
-        src={src}
-        poster={poster}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        tabIndex={-1}
-        disablePictureInPicture
-        disableRemotePlayback
-        controlsList="nodownload noplaybackrate noremoteplayback nofullscreen"
-        onContextMenu={(e) => e.preventDefault()}
-        aria-label={label}
-      />
-    </Reveal>
   )
 }
 
@@ -429,13 +381,13 @@ export default function Project({ slug, go }) {
           </section>
         )}
 
-        {project.siteMotion && (
-          <section className="p-desc p-site" aria-label={project.siteMotion.label}>
+        {project.form && (
+          <section className="p-steps p-form" aria-label={ui.formGeneration}>
             <Reveal as="h2" className="label">
-              {project.siteMotion.label}
+              {ui.formGeneration}
             </Reveal>
             <Suspense fallback={null}>
-              <SitePlan d={{ ...project.siteMotion, labels: project.programmeDiagram?.labels }} />
+              <FormGen drawing={project.form} steps={project.formGeneration} />
             </Suspense>
           </section>
         )}
@@ -450,47 +402,6 @@ export default function Project({ slug, go }) {
               <figcaption>{project.programmeDiagram.caption}</figcaption>
             </Reveal>
             <ProgrammeList items={project.programme} />
-          </section>
-        )}
-
-        {project.composition && (
-          <section className="p-steps p-comp" aria-label={project.composition.title}>
-            <Reveal as="h2" className="label">
-              {project.composition.label}
-            </Reveal>
-            <Reveal as="h3" className="p-h3">
-              {project.composition.title}
-            </Reveal>
-            <Reveal as="p" className="body lg">
-              {project.composition.text}
-            </Reveal>
-            <ol>
-              {project.composition.steps.map((s, i) => (
-                <Reveal as="li" key={s.title} delay={0.06 * (i % 3)}>
-                  <StageDiagram n={i} alt={s.alt} />
-                  <b className="st-t">{s.title}</b>
-                  <p>{s.text}</p>
-                  {s.tag && <span className="st-tag">{s.tag}</span>}
-                </Reveal>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        {project.formGeneration && (
-          <section className="p-steps" aria-label={ui.formGeneration}>
-            <Reveal as="h2" className="label">
-              {ui.formGeneration}
-            </Reveal>
-            {project.video && <ProjectVideo src={project.video} poster={project.videoPoster} label={ui.formGeneration} />}
-            <ol>
-              {project.formGeneration.map((s, i) => (
-                <Reveal as="li" key={s.title} delay={0.06 * (i % 3)}>
-                  <b className="st-t">{s.title}</b>
-                  <p>{s.text}</p>
-                </Reveal>
-              ))}
-            </ol>
           </section>
         )}
 

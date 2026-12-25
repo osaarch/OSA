@@ -154,9 +154,7 @@ const projectData = [
     // the cover (WORKS page) and the images of the project, by the number they start with
     // in src/assets/projects/al-rafidain-stadium/   (01-…, 02-…, 03-…, 04-…)
     coverFile: '04-river-and-architecture.jpg',
-    // the form-generation film: public/media/ (kept out of the bundle, so the big single-file build skips it)
-    video: 'media/rafidain-form-generation.mp4',
-    videoPoster: 'media/rafidain-form-generation-poster.jpg',
+    form: 'stadium', // the form-generation drawing: src/assets/form/stadium.json
     en: {
       title: 'Al Rafidain Stadium',
       year: '2025',
@@ -238,10 +236,10 @@ const projectData = [
   {
     // ── PROJECT TWO · Four Gates Cultural Complex ───────────────────────────
     // Images: src/assets/projects/four-gates/  (03-… is the cover; captions by number).
-    // The programme diagram and the three composition diagrams are drawn in code
-    // (src/ui/GateDiagrams.jsx); their labels are in `programmeDiagram` and `composition` below.
+    // The programme diagram is drawn in code (src/ui/GateDiagrams.jsx); its labels are in `programmeDiagram` below.
     slug: 'four-gates',
     coverFile: '03-framing-the-landmark.jpg',
+    form: 'gates',
     coverInGallery: true, // the cover is also one of the five architectural views (it carries a caption)
     en: {
       title: 'Four Gates Cultural Complex',
@@ -257,17 +255,13 @@ const projectData = [
           'The plazas connect hotel and medical support, entertainment and dining, education, and cultural activities. Arcaded routes and landscaped courts bring these branches into a connected public realm.',
         ],
       },
-      siteMotion: {
-        label: 'The site',
-        aria: 'Line drawing of the site: the shrine of Imam Ali al-Hadi at the top, and four squares set out below it, one for each of its gates',
-        stages: [
-          { title: 'The site', text: 'The shrine of Imam Ali al-Hadi stands at the head of the site. The complex unfolds from it along a water axis.' },
-          { title: 'Its four gates', text: 'The shrine has four gates, one on each side.' },
-          { title: 'Four gates, four squares', text: 'Each gate is taken from the shrine and set down in the complex as a square.' },
-          { title: 'Four plazas, four uses', text: 'Each square opens a part of the complex: education, culture, hotel and medical support, entertainment and dining.' },
-          { title: 'One connected route', text: 'The axis and the arcaded routes tie the four plazas back to the shrine.' },
-        ],
-      },
+      formGeneration: [
+        { title: 'The site', text: 'The shrine of Imam Ali al-Hadi stands at the head of the site. The complex unfolds from it along a water axis.' },
+        { title: 'Its four gates', text: 'The shrine has four gates, one on each side.' },
+        { title: 'Four gates, four squares', text: 'Each gate is taken from the shrine and set down in the complex as a square.' },
+        { title: 'Four plazas, four uses', text: 'Each square opens a part of the complex: education, culture, hotel and medical support, entertainment and dining.' },
+        { title: 'One connected route', text: 'The axis and the arcaded routes tie the four plazas back to the shrine.' },
+      ],
       programmeDiagram: {
         title: 'Four gates programme diagram',
         desc: 'The shrine of Imam Ali al-Hadi stands at the head of the site. A central axis leads from it to four open plazas, one for each of its gates: education and culture on the upper level, hotel and medical support and entertainment and dining below. The diagram is conceptual and not to scale.',
@@ -286,31 +280,6 @@ const projectData = [
         { title: 'Education', text: 'Spaces for learning and educational activity.' },
         { title: 'Culture', text: 'Spaces for cultural activities.' },
       ],
-      composition: {
-        label: 'Composition',
-        title: 'Form & facade.',
-        text: 'The shrine\'s four gates become open squares, then organise programme branches connected to it by shaded pedestrian routes.',
-        steps: [
-          {
-            title: 'Read the four gates',
-            text: "The four gates of the shrine of Imam al-Hadi establish four points of departure.",
-            tag: 'Arrival / Gateways',
-            alt: 'The shrine with a gate on each of its four sides',
-          },
-          {
-            title: 'Distribute four plazas',
-            text: 'Each gate is taken from the shrine and set down in the complex as an open square for arrival and gathering.',
-            tag: 'Shaded arcades',
-            alt: 'Four plazas set out below the shrine, one for each gate',
-          },
-          {
-            title: 'Connect the programme',
-            text: 'The plazas lead to four functions, linked by routes and landscaped courts.',
-            tag: 'Landscape / Water',
-            alt: 'Four programme branches linked to the shrine along a central axis',
-          },
-        ],
-      },
       captions: {
         '01': { title: 'Open Ground', text: 'Freestanding gate forms mark landscaped courts, giving the open spaces a clear rhythm of arrival and gathering.' },
         '02': { title: 'The Shared Courtyard', text: 'A pavilion of pointed arches anchors the courtyard, framed by arcades, palm planting and shaded edges.' },
@@ -332,17 +301,13 @@ const projectData = [
           'تربط الساحات بين الفندق والدعم الطبي، والترفيه والمطاعم، والتعليم، والأنشطة الثقافية. وتجمع الممرات المقوّسة والباحات المشجّرة هذه الفروع في فضاء عام متصل.',
         ],
       },
-      siteMotion: {
-        label: 'الموقع',
-        aria: 'منظور جوي للموقع مرسوم بالخطوط: مرقد الإمام علي الهادي في الأعلى، وتحته أربع مربعات موزّعة، مربع لكل بوابة من بواباته',
-        stages: [
-          { title: 'الموقع', text: 'يقف مرقد الإمام علي الهادي في رأس الموقع، ومنه ينفتح المجمّع على محور مائي.' },
-          { title: 'بواباته الأربع', text: 'للمرقد أربع بوابات، على كل جانب بوابة.' },
-          { title: 'أربع بوابات، أربع مربعات', text: 'تُؤخذ كل بوابة من المرقد وتُوضع في المجمّع مربعًا.' },
-          { title: 'أربع ساحات، أربعة استعمالات', text: 'يفتح كل مربع جزءًا من المجمّع: التعليم، الثقافة، الفندق والدعم الطبي، الترفيه والمطاعم.' },
-          { title: 'مسار واحد متصل', text: 'يربط المحور والممرات المقوّسة الساحات الأربع بالمرقد.' },
-        ],
-      },
+      formGeneration: [
+        { title: 'الموقع', text: 'يقف مرقد الإمام علي الهادي في رأس الموقع، ومنه ينفتح المجمّع على محور مائي.' },
+        { title: 'بواباته الأربع', text: 'للمرقد أربع بوابات، على كل جانب بوابة.' },
+        { title: 'أربع بوابات، أربع مربعات', text: 'تُؤخذ كل بوابة من المرقد وتُوضع في المجمّع مربعًا.' },
+        { title: 'أربع ساحات، أربعة استعمالات', text: 'يفتح كل مربع جزءًا من المجمّع: التعليم، الثقافة، الفندق والدعم الطبي، الترفيه والمطاعم.' },
+        { title: 'مسار واحد متصل', text: 'يربط المحور والممرات المقوّسة الساحات الأربع بالمرقد.' },
+      ],
       programmeDiagram: {
         title: 'مخطط برنامج البوابات الأربع',
         desc: 'مرقد الإمام علي الهادي في رأس الموقع. يقود منه محور مركزي إلى أربع ساحات مفتوحة، ساحة لكل بوابة من بواباته: التعليم والثقافة في الأعلى، والفندق والدعم الطبي والترفيه والمطاعم في الأسفل. المخطط تصوّري وغير مرسوم بمقياس.',
@@ -361,31 +326,6 @@ const projectData = [
         { title: 'التعليم', text: 'فضاءات التعلّم والنشاط التعليمي.' },
         { title: 'الثقافة', text: 'فضاءات للأنشطة الثقافية.' },
       ],
-      composition: {
-        label: 'التكوين',
-        title: 'الشكل والواجهة.',
-        text: 'تتحوّل بوابات المرقد الأربع إلى ساحات مفتوحة، ثم تنظّم فروع البرنامج التي تربطها به ممرات مشاة مظلّلة.',
-        steps: [
-          {
-            title: 'قراءة البوابات الأربع',
-            text: 'تُرسي بوابات مرقد الإمام الهادي الأربع أربع نقاط انطلاق.',
-            tag: 'الوصول / المداخل',
-            alt: 'المرقد وعلى كل جانب من جوانبه الأربعة بوابة',
-          },
-          {
-            title: 'توزيع أربع ساحات',
-            text: 'تُؤخذ كل بوابة من المرقد وتُوضع في المجمّع ساحةً مفتوحة للوصول والتجمّع.',
-            tag: 'أروقة مظلّلة',
-            alt: 'أربع ساحات موزّعة تحت المرقد، ساحة لكل بوابة',
-          },
-          {
-            title: 'ربط البرنامج',
-            text: 'تقود الساحات إلى أربع وظائف، تربطها ممرات وباحات مشجّرة.',
-            tag: 'المشهد الطبيعي / الماء',
-            alt: 'أربعة فروع للبرنامج مرتبطة بالمرقد عبر محور مركزي',
-          },
-        ],
-      },
       captions: {
         '01': { title: 'أرض مفتوحة', text: 'تحدّد أشكال بوابات قائمة بذاتها باحات مشجّرة، فتمنح الفضاءات المفتوحة إيقاعًا واضحًا للوصول والتجمّع.' },
         '02': { title: 'الباحة المشتركة', text: 'يرسو في الباحة جناح من العقود المدبّبة، تحيط به الأروقة وأشجار النخيل والأطراف المظلّلة.' },
@@ -459,14 +399,14 @@ const projectData = [
 // ── PRODUCTS  (the second WORKS category: design objects — furniture, lamps, a podium …) ─────────
 // Add a piece by adding one entry here and dropping its renders into src/assets/projects/<slug>/
 // (01-…, 02-…; the cover is the file named in `coverFile`). A piece with a `model` gets a small
-// 3D viewer sized to the object (public/assets/products/<slug>.glb). `figure` picks the animated
-// concept drawing, if the piece has one. The WORKS chooser shows the category once it has a piece.
+// 3D viewer sized to the object (public/assets/products/<slug>.glb). `form` picks the
+// form-generation drawing, if the piece has one. The WORKS chooser shows the category once it has a piece.
 const productData = [
   {
     slug: 'graduation-podium',
     coverFile: '01-front.jpg',
     model: 'assets/products/graduation-podium.glb',
-    figure: 'podium',
+    form: 'podium',
     en: {
       title: 'Graduation Podium',
       year: '2024',
@@ -486,7 +426,7 @@ const productData = [
           'The arch is divided in half, each half steps down like the tiers, and together they become the wings and the centre of the podium.',
         ],
       },
-      figureStages: [
+      formGeneration: [
         { title: 'Al-Malwiya', text: 'The spiral minaret of Samarra: it climbs in tiers.' },
         { title: 'Its stepping', text: 'Only the stepping is taken: seen from the front, its profile steps down tier by tier.' },
         { title: 'The arch', text: 'The profile comes from a pointed gateway arch.' },
@@ -515,7 +455,7 @@ const productData = [
           'يُقسم القوس إلى نصفين، وينزل كل نصف على درجات مثل الطبقات، ومعًا يصيران جناحي المنصة ووسطها.',
         ],
       },
-      figureStages: [
+      formGeneration: [
         { title: 'الملوية', text: 'مئذنة سامراء الحلزونية: تصعد على طبقات.' },
         { title: 'تدرّجها', text: 'يؤخذ التدرّج وحده: من الواجهة يهبط قطاعها درجةً بعد درجة.' },
         { title: 'القوس', text: 'الصورة من قوس بوابة مدبّب.' },
@@ -560,14 +500,13 @@ function buildProjects(lang) {
       slug: p.slug,
       category: p.category || 'architecture',
       scene: p.scene,
+      form: p.form,
       placeholder: p.placeholder,
       ...text,
       index: i,
       number: String(i + 1).padStart(2, '0'),
       cover: imgs.cover,
       logo: imgs.logo,
-      video: p.video && !__SINGLE__ ? import.meta.env.BASE_URL + p.video : null,
-      videoPoster: p.videoPoster && !__SINGLE__ ? import.meta.env.BASE_URL + p.videoPoster : null,
       gallery: imgs.gallery,
       hasImages: imgs.count > 0,
     }
@@ -582,7 +521,7 @@ function buildProducts(lang) {
     return {
       slug: p.slug,
       category: p.category || 'products',
-      figure: p.figure,
+      form: p.form,
       ...text,
       index: i,
       cover: imgs.cover,

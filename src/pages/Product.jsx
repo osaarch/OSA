@@ -7,8 +7,7 @@ import { buildBlocks, Caption } from './Project'
 
 // The 3D viewer (three.js) and the concept drawing load only when a piece is opened.
 const ProductViewer = lazy(() => import('../ui/ProductViewer'))
-const PodiumConcept = lazy(() => import('../ui/PodiumConcept'))
-const FIGURES = { podium: PodiumConcept }
+const FormGen = lazy(() => import('../ui/FormGen'))
 
 class Boundary extends Component {
   state = { failed: false }
@@ -41,7 +40,6 @@ export default function Product({ slug, go }) {
   const backLabel = categories.find((c) => c.slug === piece?.category)?.title || ui.worksTitle
   const [url, setUrl] = useState(null)
   const [webgl] = useState(hasWebGL)
-  const Figure = piece && FIGURES[piece.figure]
   const blocks = useMemo(() => (piece ? buildBlocks(piece) : []), [piece])
 
   useEffect(() => {
@@ -158,12 +156,15 @@ export default function Product({ slug, go }) {
           </section>
         )}
 
-        {Figure && (
-          <Reveal as="section" className="pd-figure">
+        {piece.form && (
+          <section className="p-steps p-form" aria-label={ui.formGeneration}>
+            <Reveal as="h2" className="label">
+              {ui.formGeneration}
+            </Reveal>
             <Suspense fallback={null}>
-              <Figure stages={piece.figureStages} />
+              <FormGen drawing={piece.form} steps={piece.formGeneration} />
             </Suspense>
-          </Reveal>
+          </section>
         )}
 
         {piece.hasImages && (
