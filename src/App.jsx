@@ -119,7 +119,7 @@ export default function App() {
       root.style.setProperty('--menu', '1')
       root.style.setProperty('--hud-in', '1')
       const page = document.querySelector('.page')
-      if (page) page.scrollTop = 0
+      if (page && route.name !== 'courses') page.scrollTop = 0 // a course package opens in place
       // OSA / WORKS: the dust is gone — only the music remains
       audio.setScene({ wind: 0, music: 1, clarity: 1 })
     }
@@ -219,7 +219,7 @@ export default function App() {
       <div className={`pages${leaving ? ' is-leaving' : ''}${entering ? ' entering' : ''}`}>
         {route.name === 'osa' && <Osa key="osa" go={go} />}
         {route.name === 'works' && <Works key="works" go={go} />}
-        {route.name === 'courses' && <Courses key="courses" which={route.course} go={go} />}
+        {route.name === 'courses' && <Courses key="courses" which={route.course} />}
         {route.name === 'category' && catKind === 'project' && <Stage key={route.cat} cat={route.cat} go={go} />}
         {route.name === 'category' && catKind === 'piece' && <Products key={route.cat} cat={route.cat} go={go} />}
         {route.name === 'category' && !catKind && <Works key="works" go={go} />}

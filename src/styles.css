@@ -26,6 +26,16 @@
   font-display: swap;
 }
 
+/* Osa Arch: his own typeface, drawn from one arch turned four ways. Capitals, figures and
+   basic punctuation; anything else (Arabic too) falls through to the next family. */
+@font-face {
+  font-family: 'Osa Arch';
+  src: url('./fonts/osa-arch-regular.woff2') format('woff2');
+  font-weight: 300 400;
+  font-style: normal;
+  font-display: block;
+}
+
 :root {
   --bg: #000;
   --ink: #ffffff;
@@ -48,8 +58,9 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   --font: 'Century Gothic Local', 'Century Gothic', CenturyGothic, 'Apple Gothic', 'URW Gothic', 'URW Gothic L', 'TeX Gyre Adventor', 'Avant Garde', 'Jost', Futura, 'Trebuchet MS', sans-serif;
-  /* the OSA mark: Century Gothic, with its damma */
-  --font-logo: 'Century Gothic Local', 'Century Gothic', CenturyGothic, 'Apple Gothic', 'URW Gothic', 'TeX Gyre Adventor', 'Jost', Futura, sans-serif;
+  /* the mark, the three menu words and every title: Osa Arch. The rest of the text is Century Gothic */
+  --font-title: 'Osa Arch', 'Cairo', 'Century Gothic Local', 'Century Gothic', sans-serif;
+  --font-logo: 'Osa Arch', 'Century Gothic Local', sans-serif;
 
   /* written every frame by the 3D render loop */
   --p: 0;
@@ -195,9 +206,8 @@ html.is-loading .stage {
 }
 .loader-mark {
   font-family: var(--font-logo);
-  font-size: clamp(26px, 4.4vw, 44px); /* the OSA on the first screen: large and quiet */
-  letter-spacing: 0.9em;
-  padding-left: 0.9em;
+  font-size: clamp(64px, 7vw, 104px); /* the mark on the first screen */
+  line-height: 1;
   color: var(--ink);
   direction: ltr; /* the mark always reads O-S-A, also in Arabic */
   unicode-bidi: isolate;
@@ -747,10 +757,10 @@ html.is-loading .ctl .lang span.is-on {
 }
 .damma {
   position: absolute;
-  left: 0.6665em;
-  top: -0.3315em;
-  width: 0.27em;
-  height: 0.3927em;
+  left: 0.3353em;
+  top: -0.0772em;
+  width: 0.1294em;
+  height: 0.1766em;
   overflow: visible;
   display: block;
   pointer-events: none;
@@ -760,9 +770,8 @@ html.is-loading .ctl .lang span.is-on {
   unicode-bidi: isolate;
 }
 .menu .word.has-damma {
-  font-family: var(--font-logo);
-  padding-top: 0.42em;
-  margin-top: -0.42em;
+  padding-top: 0.12em;
+  margin-top: -0.12em;
 }
 .menu {
   --rv: var(--menu);
@@ -797,10 +806,12 @@ html.is-loading .ctl .lang span.is-on {
 .menu .word {
   display: block;
   overflow: hidden;
-  font-size: clamp(54px, 9.6vw, 184px);
-  line-height: 1.02;
-  letter-spacing: 0.07em;
-  padding: 0.02em 0.04em 0.07em 0;
+  font-family: var(--font-logo);
+  font-size: clamp(76px, 13.4vw, 258px);
+  line-height: 1;
+  letter-spacing: 0;
+  padding: 0;
+  margin-left: -0.05em; /* the first stroke stands exactly on the left edge */
   white-space: nowrap;
 }
 .menu .ch {
@@ -3041,139 +3052,121 @@ html.pj-ready:not(.pj-done) :is(.menu a, .ctl, .back, .corner-link) {
 .cs-tag-b {
   right: 1.8em;
 }
-/* two packages side by side: the picture first, then what is in it */
+/* three packages side by side: the picture, the name, and the request. The chosen one opens below. */
 .cs-packs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(14px, 1.6vw, 28px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.4vw, 26px);
 }
 .cs-pack {
   display: flex;
   flex-direction: column;
   background: var(--surface);
 }
-.cs-sheet {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: #0b0c0e;
-  --ink: #ffffff;
-  --ink-2: rgba(255, 255, 255, 0.6);
-  --ink-3: rgba(255, 255, 255, 0.4);
-  --bg: #0b0c0e;
+.cs-pack-in {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  transition: opacity 0.6s ease;
 }
-.cs-sheet .rd {
-  position: absolute;
-  inset: 4%;
-  width: 92%;
-  height: 92%;
-  max-height: none;
+.cs-packs.has-open .cs-pack-in:not(.is-open):not(:hover):not(:focus-within) {
+  opacity: 0.4;
 }
 .cs-pack-b {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: clamp(22px, 2.2vw, 40px);
+  align-items: flex-start;
+  padding: clamp(20px, 1.7vw, 32px);
 }
 .cs-pack h2 {
   margin: 0;
   font-weight: 400;
-  font-size: clamp(26px, 2.7vw, 48px);
+  font-size: clamp(25px, 1.95vw, 38px);
   line-height: 1.15;
 }
 .cs-pack-b > p {
-  margin: 0.4em 0 0;
-  font-size: clamp(15px, 1.15vw, 19px);
+  margin: 0.5em 0 1.5em;
+  font-size: clamp(15px, 1.05vw, 18px);
+  line-height: 1.55;
   color: var(--ink-2);
 }
-.cs-pack ul {
-  list-style: none;
-  margin: clamp(22px, 3.4vh, 38px) 0 clamp(26px, 4.4vh, 48px);
-  padding: 0;
-  font-size: clamp(15px, 1.05vw, 17px);
-  line-height: 1.5;
-}
-.cs-pack li {
-  padding: 0.4em 0;
-}
-.cs-pack-b > a {
+.cs-ask {
   margin-top: auto;
-  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 0.9em;
-  padding: 0.95em 1.5em;
+  padding: 0.95em 1.4em;
   border: 1px solid var(--ink);
+  background: none;
+  font: inherit;
   font-size: 14px;
-  text-decoration: none;
   color: var(--ink);
+  cursor: pointer;
   transition: background 0.4s, color 0.4s;
 }
-.cs-pack-b > a:hover,
-.cs-pack-b > a:focus-visible {
+.cs-ask:hover,
+.cs-ask:focus-visible,
+.is-open .cs-ask {
   background: var(--ink);
   color: var(--bg);
 }
-.cs-note {
-  margin: 2.2em 0 0;
-  font-size: 14px;
+/* the opened package: what is in it, what you will make, then the price and how to reach him */
+.cs-open {
+  grid-column: 1 / -1;
+  order: 10;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 1.4vw, 26px) clamp(14px, 1.4vw, 26px);
+  padding: clamp(26px, 4.4vh, 52px) 0 clamp(10px, 2vh, 24px);
+  scroll-margin: 12vh 0;
+}
+.cs-open > div {
+  padding: 0 clamp(20px, 1.7vw, 32px);
+}
+.cs-open h3 {
+  margin: 0 0 1em;
+  font-weight: 400;
+  font-size: clamp(20px, 1.5vw, 28px);
+  line-height: 1.25;
+}
+.cs-open ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(15px, 1.05vw, 17px);
+  line-height: 1.55;
+}
+.cs-open li {
+  padding: 0.4em 0;
+}
+.cs-open :is(h3, li, p) {
+  animation: capIn 1s var(--ease-out) calc(var(--d, 0) * 1s) both;
+}
+.cs-price {
+  margin: 0 0 1em;
+  font-size: clamp(15px, 1.05vw, 17px);
+  line-height: 1.6;
   color: var(--ink-2);
 }
-.cs-note a {
+.cs-ways a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
   color: var(--ink);
   text-decoration: none;
+  transition: transform 0.6s var(--ease-out);
 }
-/* the Revit drawing */
-.rd {
-  display: block;
-  width: 100%;
-  max-height: 74vh;
-  overflow: visible;
+.cs-ways a:hover,
+.cs-ways a:focus-visible {
+  transform: translateX(8px);
 }
-.rd-level {
-  animation: rdLift 9s var(--ease) infinite;
-}
-@keyframes rdLift {
-  0%, 12% { transform: translateY(0); }
-  42%, 70% { transform: translateY(calc(var(--l) * -34px)); }
-  96%, 100% { transform: translateY(0); }
-}
-.rd polygon, .rd line, .rd polyline {
-  stroke: var(--ink);
-  stroke-width: 0.8;
-  fill: none;
-  vector-effect: non-scaling-stroke;
-  stroke-linejoin: round;
-}
-.rd .rd-top, .rd .rd-side {
-  fill: var(--bg);
-}
-.rd .rd-plan * {
-  stroke: var(--ink-2);
-}
-.rd .rd-col line {
-  stroke: var(--ink-3);
-}
-.rd .rd-wall {
-  fill: color-mix(in srgb, var(--ink) 7%, transparent);
-  stroke-width: 0.6;
-}
-.rd .rd-win {
-  fill: color-mix(in srgb, var(--ink) 20%, transparent);
-  stroke-width: 0.5;
-}
-.rd-tag {
-  font-size: 10px;
-  fill: var(--ink-2);
-}
-html[lang='ar'] .cs-pack li {
+html[lang='ar'] .cs-open li {
   direction: rtl;
   unicode-bidi: isolate;
   width: fit-content;
 }
-html[lang='ar'] .courses :is(.cs-title, .cs-pack h2) {
+html[lang='ar'] .courses :is(.cs-title, .cs-pack h2, .cs-open h3) {
   line-height: 1.5;
 }
 @media (max-width: 900px) {
@@ -3182,20 +3175,30 @@ html[lang='ar'] .courses :is(.cs-title, .cs-pack h2) {
     padding-top: 150px;
   }
   .cs-head,
-  .cs-packs {
+  .cs-packs,
+  .cs-open {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* one column: the package opens right under its own card */
+  .cs-pack,
+  .cs-open {
+    order: var(--n);
+  }
+  .cs-open {
+    gap: 34px;
+    padding: 20px 0 34px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rd-level {
+  .cs-open :is(h3, li, p) {
     animation: none;
   }
 }
 /* on a phone the wordmark and the corner link sit over the page: what scrolls dissolves before it reaches them */
 @media (max-width: 900px) {
   .page:is(.courses, .osa, .works-choose) {
-    -webkit-mask-image: linear-gradient(to bottom, transparent 92px, #000 132px, #000 calc(100% - 78px), transparent calc(100% - 44px));
-    mask-image: linear-gradient(to bottom, transparent 92px, #000 132px, #000 calc(100% - 78px), transparent calc(100% - 44px));
+    -webkit-mask-image: linear-gradient(to bottom, transparent 116px, #000 148px, #000 calc(100% - 78px), transparent calc(100% - 44px));
+    mask-image: linear-gradient(to bottom, transparent 116px, #000 148px, #000 calc(100% - 78px), transparent calc(100% - 44px));
   }
   .page.osa .osa-grid {
     padding-top: 140px;
@@ -3204,17 +3207,17 @@ html[lang='ar'] .courses :is(.cs-title, .cs-pack h2) {
 
 /* ── the three words are one lockup: OSA leads, and WORKS and COURSES are set to exactly its width ── */
 .menu .w-works {
-  font-size: clamp(31px, 5.55vw, 106px);
+  font-size: clamp(39.1px, 6.895vw, 132.8px);
   margin-top: 0.12em;
 }
 .menu .w-courses {
-  font-size: clamp(24px, 4.29vw, 82px);
+  font-size: clamp(31px, 5.474vw, 105.4px);
 }
 .app:not([data-view='home']) .menu {
   transform: translateY(0) scale(0.36);
 }
 .app:not([data-view='home']) .ctl {
-  top: calc(var(--pad) + min(8.6vw, 164px));
+  top: calc(var(--pad) + min(10.9vw, 210px));
 }
 @media (max-width: 900px) {
   .app:not([data-view='home']) .menu {
@@ -3242,4 +3245,49 @@ html[lang='ar'] .courses :is(.cs-title, .cs-pack h2) {
   html.pj-ready :is(.pj-chap, .pj-read, .pj-scroll) {
     text-shadow: none;
   }
+}
+
+/* ── titles in Osa Arch. The letters carry their own spacing, so none is added; the figures and
+   Arabic beside them come from the next family in the stack ── */
+:is(
+  .intro-en.is-main,
+  .osa-name,
+  .osa-headline,
+  .cap-t,
+  .hero-copy h1,
+  .pb-head h1,
+  .pr-head h1,
+  .next-link,
+  .pj-chap b,
+  .p-h3,
+  .wc-word,
+  .wc-tile-t,
+  .wc-album-title,
+  .works-cat,
+  .label,
+  .st-t,
+  .prog-t,
+  .pc-cap b,
+  .cap-rich b,
+  .cs-title,
+  .cs-pack h2,
+  .cs-open h3
+) {
+  font-family: var(--font-title);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.intro-en.is-main {
+  padding-left: 0;
+}
+.label,
+html[lang='ar'] .label {
+  font-size: 16px;
+}
+:is(.st-t, .prog-t, .pc-cap b, .wc-tile-t) {
+  font-size: clamp(17px, 1.35vw, 22px);
+}
+.cap-rich b,
+html[lang='ar'] .cap-rich b {
+  font-size: 16px;
 }
