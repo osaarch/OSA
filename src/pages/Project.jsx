@@ -32,17 +32,19 @@ class Boundary extends Component {
 }
 
 // Editorial rhythm: full-bleed → pair → offset → pair → full → offset …
+// (a project may set its own order with `rhythm` in src/content.js)
 const PATTERN = ['full', 'pair', 'offsetR', 'pair', 'full', 'offsetL']
 
 export function buildBlocks(project) {
   const imgs = project.hasImages
     ? project.gallery
     : Array.from({ length: 5 }, (_, i) => ({ src: null, caption: '', label: `Image ${String(i + 1).padStart(2, '0')}` }))
+  const pattern = project.rhythm || PATTERN
   const blocks = []
   let i = 0
   let k = 0
   while (i < imgs.length) {
-    const kind = PATTERN[k++ % PATTERN.length]
+    const kind = pattern[k++ % pattern.length]
     if (kind === 'pair' && i + 1 < imgs.length) {
       blocks.push({ kind: 'pair', imgs: imgs.slice(i, i + 2) })
       i += 2

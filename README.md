@@ -43,6 +43,8 @@ npm run build:single   # optional: ONE self-contained index.html in dist-single/
    **Project 3 — The Promethean Port** lives in `src/assets/projects/promethean-port/` (`logo.png` is the
    original logo, unchanged). Its long paragraphs go into `description`, `concept.text`, the `stages` items'
    `text` and `sections` in `src/content.js`.
+   **Project 4 — House of Shade** lives in `src/assets/projects/house-of-shade/` (six renders, five drawings). Its
+   `rhythm` in `src/content.js` sets the order of the picture blocks.
 
 Until real photographs exist, honest empty frames are shown. Nothing is faked.
 

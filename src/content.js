@@ -399,6 +399,90 @@ const projectData = [
       },
     },
   },
+  {
+    // ── PROJECT FOUR · House of Shade ────────────────────────────────────────
+    // Images: src/assets/projects/house-of-shade/  (01-… is the cover; captions by number)
+    // `rhythm` sets the order of the picture blocks: the upright renders and drawings stand in pairs.
+    slug: 'house-of-shade',
+    coverFile: '01-street-facade.jpg',
+    rhythm: ['offsetR', 'pair', 'pair', 'pair', 'pair', 'full'],
+    en: {
+      title: 'House of Shade',
+      year: '2026',
+      location: 'Samarra, Iraq',
+      type: 'Private House',
+      format: 'Concept Design',
+      area: '220 m² plot · 2 floors',
+      summary: 'A brick house in Samarra, arranged around a shaded court behind a perforated brick screen.',
+      concept: {
+        title: 'Light enters, the view stops',
+        text: [
+          'The house stands on an 11 × 20 m plot between its neighbours and faces east, so the façade takes the morning sun until noon. A perforated brick screen covers the upper floor: it breaks the sun and hides the rooms, while light passes between the bricks.',
+          'Behind the street wall, one straight path leads from the gate to the court. The court divides guests from family and brings light and air to the rooms around it. The brick pattern returns overhead as a canopy, and its shade falls on the ground.',
+        ],
+      },
+      stages: {
+        title: 'Building the brick screen',
+        items: [
+          { title: 'Leave 12 cm', text: 'The bricks of the first course stand 12 cm apart.' },
+          { title: 'Shift 18 cm', text: 'The second course moves along, so each brick closes a gap and rests 6 cm on the two below.' },
+          { title: 'Lay the steel', text: 'A steel bar runs inside the mortar joint and ties the course to the frame.' },
+          { title: 'Repeat', text: 'The courses repeat until they fill the brick frame.' },
+        ],
+      },
+      captions: {
+        '01': { title: 'Street Façade', text: 'Brick hides the view, light passes between the bricks.' },
+        '02': { title: 'Site and Sun', text: 'The façade takes the morning sun until noon.' },
+        '03': { title: 'Ground Floor', text: 'Every path crosses the court.' },
+        '04': { title: 'Upper Floor', text: 'Three bedrooms, two balconies, one terrace.' },
+        '05': { title: 'The Entrance', text: 'One straight path leads from the gate to the court.' },
+        '06': { title: 'The Court', text: 'The brick pattern returns as shade under the canopy.' },
+        '07': { title: 'Brick Screen', text: 'Every brick rests 6 cm on the two below.' },
+        '08': { title: 'Behind the Screen', text: 'A private balcony inside the façade.' },
+        '09': { title: 'The Arch', text: 'Four brick layers step in to the door.' },
+        '10': { title: 'Planted Terrace', text: 'An open-air garden above the garage.' },
+        '11': { title: 'Evening', text: 'Warm light marks the arch and the door.' },
+      },
+    },
+    ar: {
+      title: 'بيت الظل',
+      year: '2026',
+      location: 'سامراء، العراق',
+      type: 'بيت سكني',
+      format: 'تصميم أولي',
+      area: 'قطعة 220 م² · طابقان',
+      summary: 'بيت من الطابوق في سامراء، يلتف حول فناء مظلل خلف مشربية من الطابوق.',
+      concept: {
+        title: 'الضوء يدخل، والنظر يتوقف',
+        text: [
+          'يقع البيت على قطعة 11 × 20 م بين جيرانه، وواجهته إلى الشرق، فتستقبل شمس الصباح حتى الظهر. تغطي الطابق الأول مشربية من الطابوق: تكسر الشمس وتحجب الغرف، ويمر الضوء بين الطابوق.',
+          'خلف جدار الشارع يقود ممر مستقيم من الباب إلى الفناء. يفصل الفناء بين الضيوف والعائلة، ويوصل الضوء والهواء إلى الغرف من حوله. ويعود نقش الطابوق سقفًا فوق الرواق، فيقع ظله على الأرض.',
+        ],
+      },
+      stages: {
+        title: 'بناء المشربية',
+        items: [
+          { title: 'فتحة 12 سم', text: 'تُترك 12 سم بين كل طابوقتين في الصف الأول.' },
+          { title: 'إزاحة 18 سم', text: 'يُزاح الصف الثاني، فتغطي كل طابوقة فتحة وتستند 6 سم على كل من الطابوقتين تحتها.' },
+          { title: 'سيخ التسليح', text: 'يمر سيخ حديد داخل المونة ويربط الصف بالإطار.' },
+          { title: 'التكرار', text: 'تتكرر الصفوف حتى تملأ إطار الطابوق.' },
+        ],
+      },
+      captions: {
+        '01': { title: 'واجهة الشارع', text: 'الطابوق يحجب النظر، والضوء يمر بينه.' },
+        '02': { title: 'الموقع والشمس', text: 'تستقبل الواجهة شمس الصباح حتى الظهر.' },
+        '03': { title: 'الطابق الأرضي', text: 'الفناء يوزع الحركة بين الضيوف والعائلة.' },
+        '04': { title: 'الطابق الأول', text: 'ثلاث غرف نوم وبلكونتان وتراس مزروع.' },
+        '05': { title: 'المدخل', text: 'ممر مستقيم من الباب إلى الفناء.' },
+        '06': { title: 'الفناء', text: 'يعود نقش الطابوق ظلًا تحت سقف الرواق.' },
+        '07': { title: 'المشربية', text: 'كل طابوقة تستند 6 سم على كل من الطابوقتين تحتها.' },
+        '08': { title: 'خلف المشربية', text: 'بلكونة خاصة داخل الواجهة.' },
+        '09': { title: 'القوس', text: 'أربع طبقات طابوق تتدرج حتى الباب.' },
+        '10': { title: 'التراس المزروع', text: 'حديقة مفتوحة فوق الكراج.' },
+        '11': { title: 'المساء', text: 'ضوء دافئ يحدد القوس والباب.' },
+      },
+    },
+  },
 ]
 
 
@@ -507,6 +591,7 @@ function buildProjects(lang) {
       category: p.category || 'architecture',
       scene: p.scene,
       form: p.form,
+      rhythm: p.rhythm,
       placeholder: p.placeholder,
       ...text,
       index: i,
