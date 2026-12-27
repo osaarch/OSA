@@ -77,9 +77,8 @@ const profileShared = {
   portraitCaption: '',
   email: 'osama.architects@gmail.com',
   instagram: 'osa.arch',
-  // WhatsApp: a number with its country code, digits only ('9647…'), or a WhatsApp Business link ('https://wa.me/message/…'),
-  // which keeps the number itself out of the page. Empty: the WhatsApp button does not appear.
-  whatsapp: '',
+  whatsapp: '9647749998299', // country code first, digits only
+  whatsappShown: '+964 774 999 8299',
   linkedin: 'osaarch',
 }
 
@@ -107,7 +106,6 @@ const profileText = {
       'Selected architectural projects exploring form, landscape and public life. Each project presents a different approach to context, spatial experience and material expression.',
     contactIntro: 'For project inquiries and collaborations, get in touch.',
     contactLabels: { email: 'Email', whatsapp: 'WhatsApp', instagram: 'Instagram', linkedin: 'LinkedIn' },
-    whatsappValue: 'Message me',
   },
   ar: {
     name: 'أسامة',
@@ -131,7 +129,6 @@ const profileText = {
       'مشاريع معمارية مختارة تستكشف الشكل والمشهد الطبيعي والحياة العامة. يقدّم كل مشروع مقاربة مختلفة للسياق والتجربة المكانية والتعبير المادي.',
     contactIntro: 'للاستفسار عن المشاريع وفرص التعاون، يسعدني تواصلكم.',
     contactLabels: { email: 'البريد الإلكتروني', whatsapp: 'واتساب', instagram: 'إنستغرام', linkedin: 'لينكدإن' },
-    whatsappValue: 'راسلني',
   },
 }
 
@@ -142,9 +139,9 @@ function buildProfile(lang) {
     ...s,
     ...t,
     contact: [
-      { label: t.contactLabels.email, value: s.email, href: `mailto:${s.email}` },
-      ...(s.whatsapp ? [{ label: t.contactLabels.whatsapp, value: t.whatsappValue, href: whatsappLink(s.whatsapp) }] : []),
+      ...(s.whatsapp ? [{ label: t.contactLabels.whatsapp, value: s.whatsappShown, href: whatsappLink(s.whatsapp) }] : []),
       { label: t.contactLabels.instagram, value: `@${s.instagram}`, href: `https://instagram.com/${s.instagram}` },
+      { label: t.contactLabels.email, value: s.email, href: `mailto:${s.email}` },
       { label: t.contactLabels.linkedin, value: `in/${s.linkedin}`, href: `https://www.linkedin.com/in/${s.linkedin}` },
     ],
   }
