@@ -33,7 +33,7 @@ npm run build:single   # optional: ONE self-contained index.html in dist-single/
 4. **Captions** are looked up by the number a file starts with: `captions: { '03': { title, text } }`
    applies to `03-anything.jpg`. Slots without an image yet (Al Rafidain Stadium: `01` and `03`) are simply
    not shown — drop `01-….jpg` / `03-….jpg` into the folder and they appear with their captions.
-5. To add a project, add an entry to `projectData` and create its folder. A project page can carry:
+5. To add a project, add an entry **at the top of** `projectData` (the newest project always comes first) and create its folder. A project page can carry:
    `subtitle`, `tagline`, `credit`, `description` (overview paragraphs), `concept { title, text[] }`,
    `stages { title, items[{ title, text }] }`, `sections [{ title, text[] }]` (e.g. *Shared Public Ground*,
    *Envelope and Materials*) and `programme []` — each block appears as soon as it has content.

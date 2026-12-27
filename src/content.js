@@ -150,9 +150,94 @@ function buildProfile(lang) {
 // ── PROJECTS  (the WORKS page and one detail page per project) ───────────────
 // `slug` must match the folder name in src/assets/projects/<slug>/
 // `scene: 'stadium'` gives a project its own scroll-driven 3D journey.
+// ORDER: the newest project goes FIRST. Add every new project at the top of this list (Osama, 28.12.2026).
 const projectData = [
   {
-    // ── PROJECT ONE · Al Rafidain Stadium ────────────────────────────────────
+    // ── House of Shade ────────────────────────────────────────
+    // Images: src/assets/projects/house-of-shade/  (01-… is the cover; captions by number)
+    // `rhythm` sets the order of the picture blocks: the upright renders and drawings stand in pairs.
+    slug: 'house-of-shade',
+    coverFile: '01-street-facade.jpg',
+    rhythm: ['offsetR', 'pair', 'pair', 'pair', 'pair', 'full'],
+    en: {
+      title: 'House of Shade',
+      year: '2026',
+      location: 'Samarra, Iraq',
+      type: 'Private House',
+      format: 'Concept Design',
+      area: '220 m² plot · 2 floors',
+      summary: 'A brick house in Samarra, arranged around a shaded court behind a perforated brick screen.',
+      concept: {
+        title: 'Light enters, the view stops',
+        text: [
+          'The house stands on an 11 × 20 m plot between its neighbours and faces east, so the façade takes the morning sun until noon. A perforated brick screen covers the upper floor: it breaks the sun and hides the rooms, while light passes between the bricks.',
+          'Behind the street wall, one straight path leads from the gate to the court. The court divides guests from family and brings light and air to the rooms around it. The brick pattern returns overhead as a canopy, and its shade falls on the ground.',
+        ],
+      },
+      stages: {
+        title: 'Building the brick screen',
+        items: [
+          { title: 'Leave 12 cm', text: 'The bricks of the first course stand 12 cm apart.' },
+          { title: 'Shift 18 cm', text: 'The second course moves along, so each brick closes a gap and rests 6 cm on the two below.' },
+          { title: 'Lay the steel', text: 'A steel bar runs inside the mortar joint and ties the course to the frame.' },
+          { title: 'Repeat', text: 'The courses repeat until they fill the brick frame.' },
+        ],
+      },
+      captions: {
+        '01': { title: 'Street Façade', text: 'Brick hides the view, light passes between the bricks.' },
+        '02': { title: 'Site and Sun', text: 'The façade takes the morning sun until noon.' },
+        '03': { title: 'Ground Floor', text: 'Every path crosses the court.' },
+        '04': { title: 'Upper Floor', text: 'Three bedrooms, two balconies, one terrace.' },
+        '05': { title: 'The Entrance', text: 'One straight path leads from the gate to the court.' },
+        '06': { title: 'The Court', text: 'The brick pattern returns as shade under the canopy.' },
+        '07': { title: 'Brick Screen', text: 'Every brick rests 6 cm on the two below.' },
+        '08': { title: 'Behind the Screen', text: 'A private balcony inside the façade.' },
+        '09': { title: 'The Arch', text: 'Four brick layers step in to the door.' },
+        '10': { title: 'Planted Terrace', text: 'An open-air garden above the garage.' },
+        '11': { title: 'Evening', text: 'Warm light marks the arch and the door.' },
+      },
+    },
+    ar: {
+      title: 'بيت الظل',
+      year: '2026',
+      location: 'سامراء، العراق',
+      type: 'بيت سكني',
+      format: 'تصميم أولي',
+      area: 'قطعة 220 م² · طابقان',
+      summary: 'بيت من الطابوق في سامراء، يلتف حول فناء مظلل خلف مشربية من الطابوق.',
+      concept: {
+        title: 'الضوء يدخل، والنظر يتوقف',
+        text: [
+          'يقع البيت على قطعة 11 × 20 م بين جيرانه، وواجهته إلى الشرق، فتستقبل شمس الصباح حتى الظهر. تغطي الطابق الأول مشربية من الطابوق: تكسر الشمس وتحجب الغرف، ويمر الضوء بين الطابوق.',
+          'خلف جدار الشارع يقود ممر مستقيم من الباب إلى الفناء. يفصل الفناء بين الضيوف والعائلة، ويوصل الضوء والهواء إلى الغرف من حوله. ويعود نقش الطابوق سقفًا فوق الرواق، فيقع ظله على الأرض.',
+        ],
+      },
+      stages: {
+        title: 'بناء المشربية',
+        items: [
+          { title: 'فتحة 12 سم', text: 'تُترك 12 سم بين كل طابوقتين في الصف الأول.' },
+          { title: 'إزاحة 18 سم', text: 'يُزاح الصف الثاني، فتغطي كل طابوقة فتحة وتستند 6 سم على كل من الطابوقتين تحتها.' },
+          { title: 'سيخ التسليح', text: 'يمر سيخ حديد داخل المونة ويربط الصف بالإطار.' },
+          { title: 'التكرار', text: 'تتكرر الصفوف حتى تملأ إطار الطابوق.' },
+        ],
+      },
+      captions: {
+        '01': { title: 'واجهة الشارع', text: 'الطابوق يحجب النظر، والضوء يمر بينه.' },
+        '02': { title: 'الموقع والشمس', text: 'تستقبل الواجهة شمس الصباح حتى الظهر.' },
+        '03': { title: 'الطابق الأرضي', text: 'الفناء يوزع الحركة بين الضيوف والعائلة.' },
+        '04': { title: 'الطابق الأول', text: 'ثلاث غرف نوم وبلكونتان وتراس مزروع.' },
+        '05': { title: 'المدخل', text: 'ممر مستقيم من الباب إلى الفناء.' },
+        '06': { title: 'الفناء', text: 'يعود نقش الطابوق ظلًا تحت سقف الرواق.' },
+        '07': { title: 'المشربية', text: 'كل طابوقة تستند 6 سم على كل من الطابوقتين تحتها.' },
+        '08': { title: 'خلف المشربية', text: 'بلكونة خاصة داخل الواجهة.' },
+        '09': { title: 'القوس', text: 'أربع طبقات طابوق تتدرج حتى الباب.' },
+        '10': { title: 'التراس المزروع', text: 'حديقة مفتوحة فوق الكراج.' },
+        '11': { title: 'المساء', text: 'ضوء دافئ يحدد القوس والباب.' },
+      },
+    },
+  },
+  {
+    // ── Al Rafidain Stadium ────────────────────────────────────
     // The journey's model is public/assets/stadium/stadium.glb (made from the Rhino file).
     // The logo is src/assets/projects/al-rafidain-stadium/logo.svg.
     slug: 'al-rafidain-stadium',
@@ -240,7 +325,65 @@ const projectData = [
     },
   },
   {
-    // ── PROJECT TWO · Four Gates Cultural Complex ───────────────────────────
+    // ── The Promethean Port ───────────────────────────────────
+    // Images + logo: src/assets/projects/promethean-port/  (10-… is the cover; captions by number)
+    // The long paragraphs (overview, concept, shared ground, envelope) go into `description`,
+    // `concept.text`, `stages` items and `sections` below — each section appears as soon as it has text.
+    slug: 'promethean-port',
+    coverFile: '10-public-life-after-dark.jpg',
+    en: {
+      title: 'The Promethean Port',
+      year: '2026',
+      subtitle: 'Tesla Headquarters — Port Said',
+      tagline: 'Where Abundance Takes Root',
+      location: 'Port Said, Egypt',
+      type: 'Headquarters, Production, Learning and Public Space',
+      format: 'Design Proposal',
+      credit: 'Collaborative Project — SAE Group 23',
+      summary:
+        'A proposed Tesla headquarters connecting technological work, practical learning and everyday public life through shared spaces rooted in Port Said.',
+      stages: {
+        title: 'Three Stages',
+        items: [{ title: 'Transit' }, { title: 'Severance' }, { title: 'Landing' }],
+      },
+      programme: ['Headquarters', 'Vehicle Production', 'Robotics Production', 'Exhibitions', 'Learning Centre', 'Public Ground'],
+      captions: {
+        '02': 'Shared Ground',
+        '04': 'Folded Shading',
+        '05': 'Water and Gathering',
+        '06': 'Learning and Making',
+        '07': 'Everyday Exchange',
+        '10': 'Public Life After Dark',
+      },
+    },
+    ar: {
+      title: 'الميناء البروميثي',
+      year: '2026',
+      subtitle: 'مقترح مقر تسلا في بورسعيد',
+      tagline: 'حيث تتجذّر الوفرة',
+      location: 'بورسعيد، مصر',
+      type: 'مقر رئيسي، إنتاج، تعلّم وفضاء عام',
+      format: 'مقترح تصميمي',
+      credit: 'مشروع تعاوني — SAE Group 23',
+      summary:
+        'مقر مقترح لتسلا يربط العمل التقني والتعلّم العملي والحياة العامة اليومية عبر فضاءات مشتركة متجذّرة في بورسعيد.',
+      stages: {
+        title: 'ثلاث مراحل',
+        items: [{ title: 'العبور' }, { title: 'الانفصال' }, { title: 'الهبوط' }],
+      },
+      programme: ['المقر الرئيسي', 'إنتاج المركبات', 'إنتاج الروبوتات', 'المعارض', 'مركز التعلّم', 'الأرضية العامة'],
+      captions: {
+        '02': 'الأرضية المشتركة',
+        '04': 'التظليل المطوي',
+        '05': 'الماء والتجمّع',
+        '06': 'التعلّم والصناعة',
+        '07': 'التبادل اليومي',
+        '10': 'الحياة العامة بعد الغروب',
+      },
+    },
+  },
+  {
+    // ── Four Gates Cultural Complex ───────────────────────────
     // Images: src/assets/projects/four-gates/  (03-… is the cover; captions by number).
     // The programme diagram is drawn in code (src/ui/GateDiagrams.jsx); its labels are in `programmeDiagram` below.
     slug: 'four-gates',
@@ -338,148 +481,6 @@ const projectData = [
         '03': { title: 'تأطير المَعلم', text: 'تؤطّر العقود المدبّبة المتكرّرة الطريق نحو المَعلم المضلّع، رابطةً الإيقاع المعماري بحركة التنقّل في المجمّع.' },
         '04': { title: 'وصلات مظلّلة', text: 'يصنع غرس النخيل والعقود المتكرّرة تتابعًا مظلّلًا بين حواف المباني والفضاءات الخارجية المشتركة.' },
         '05': { title: 'الماء والتوقّف', text: 'تقدّم قناة مائية خطية وبرغولات مزروعة ومقاعد أماكنَ للاستراحة على طول مسار المشاة.' },
-      },
-    },
-  },
-  {
-    // ── PROJECT THREE · The Promethean Port ───────────────────────────────────
-    // Images + logo: src/assets/projects/promethean-port/  (10-… is the cover; captions by number)
-    // The long paragraphs (overview, concept, shared ground, envelope) go into `description`,
-    // `concept.text`, `stages` items and `sections` below — each section appears as soon as it has text.
-    slug: 'promethean-port',
-    coverFile: '10-public-life-after-dark.jpg',
-    en: {
-      title: 'The Promethean Port',
-      year: '2026',
-      subtitle: 'Tesla Headquarters — Port Said',
-      tagline: 'Where Abundance Takes Root',
-      location: 'Port Said, Egypt',
-      type: 'Headquarters, Production, Learning and Public Space',
-      format: 'Design Proposal',
-      credit: 'Collaborative Project — SAE Group 23',
-      summary:
-        'A proposed Tesla headquarters connecting technological work, practical learning and everyday public life through shared spaces rooted in Port Said.',
-      stages: {
-        title: 'Three Stages',
-        items: [{ title: 'Transit' }, { title: 'Severance' }, { title: 'Landing' }],
-      },
-      programme: ['Headquarters', 'Vehicle Production', 'Robotics Production', 'Exhibitions', 'Learning Centre', 'Public Ground'],
-      captions: {
-        '02': 'Shared Ground',
-        '04': 'Folded Shading',
-        '05': 'Water and Gathering',
-        '06': 'Learning and Making',
-        '07': 'Everyday Exchange',
-        '10': 'Public Life After Dark',
-      },
-    },
-    ar: {
-      title: 'الميناء البروميثي',
-      year: '2026',
-      subtitle: 'مقترح مقر تسلا في بورسعيد',
-      tagline: 'حيث تتجذّر الوفرة',
-      location: 'بورسعيد، مصر',
-      type: 'مقر رئيسي، إنتاج، تعلّم وفضاء عام',
-      format: 'مقترح تصميمي',
-      credit: 'مشروع تعاوني — SAE Group 23',
-      summary:
-        'مقر مقترح لتسلا يربط العمل التقني والتعلّم العملي والحياة العامة اليومية عبر فضاءات مشتركة متجذّرة في بورسعيد.',
-      stages: {
-        title: 'ثلاث مراحل',
-        items: [{ title: 'العبور' }, { title: 'الانفصال' }, { title: 'الهبوط' }],
-      },
-      programme: ['المقر الرئيسي', 'إنتاج المركبات', 'إنتاج الروبوتات', 'المعارض', 'مركز التعلّم', 'الأرضية العامة'],
-      captions: {
-        '02': 'الأرضية المشتركة',
-        '04': 'التظليل المطوي',
-        '05': 'الماء والتجمّع',
-        '06': 'التعلّم والصناعة',
-        '07': 'التبادل اليومي',
-        '10': 'الحياة العامة بعد الغروب',
-      },
-    },
-  },
-  {
-    // ── PROJECT FOUR · House of Shade ────────────────────────────────────────
-    // Images: src/assets/projects/house-of-shade/  (01-… is the cover; captions by number)
-    // `rhythm` sets the order of the picture blocks: the upright renders and drawings stand in pairs.
-    slug: 'house-of-shade',
-    coverFile: '01-street-facade.jpg',
-    rhythm: ['offsetR', 'pair', 'pair', 'pair', 'pair', 'full'],
-    en: {
-      title: 'House of Shade',
-      year: '2026',
-      location: 'Samarra, Iraq',
-      type: 'Private House',
-      format: 'Concept Design',
-      area: '220 m² plot · 2 floors',
-      summary: 'A brick house in Samarra, arranged around a shaded court behind a perforated brick screen.',
-      concept: {
-        title: 'Light enters, the view stops',
-        text: [
-          'The house stands on an 11 × 20 m plot between its neighbours and faces east, so the façade takes the morning sun until noon. A perforated brick screen covers the upper floor: it breaks the sun and hides the rooms, while light passes between the bricks.',
-          'Behind the street wall, one straight path leads from the gate to the court. The court divides guests from family and brings light and air to the rooms around it. The brick pattern returns overhead as a canopy, and its shade falls on the ground.',
-        ],
-      },
-      stages: {
-        title: 'Building the brick screen',
-        items: [
-          { title: 'Leave 12 cm', text: 'The bricks of the first course stand 12 cm apart.' },
-          { title: 'Shift 18 cm', text: 'The second course moves along, so each brick closes a gap and rests 6 cm on the two below.' },
-          { title: 'Lay the steel', text: 'A steel bar runs inside the mortar joint and ties the course to the frame.' },
-          { title: 'Repeat', text: 'The courses repeat until they fill the brick frame.' },
-        ],
-      },
-      captions: {
-        '01': { title: 'Street Façade', text: 'Brick hides the view, light passes between the bricks.' },
-        '02': { title: 'Site and Sun', text: 'The façade takes the morning sun until noon.' },
-        '03': { title: 'Ground Floor', text: 'Every path crosses the court.' },
-        '04': { title: 'Upper Floor', text: 'Three bedrooms, two balconies, one terrace.' },
-        '05': { title: 'The Entrance', text: 'One straight path leads from the gate to the court.' },
-        '06': { title: 'The Court', text: 'The brick pattern returns as shade under the canopy.' },
-        '07': { title: 'Brick Screen', text: 'Every brick rests 6 cm on the two below.' },
-        '08': { title: 'Behind the Screen', text: 'A private balcony inside the façade.' },
-        '09': { title: 'The Arch', text: 'Four brick layers step in to the door.' },
-        '10': { title: 'Planted Terrace', text: 'An open-air garden above the garage.' },
-        '11': { title: 'Evening', text: 'Warm light marks the arch and the door.' },
-      },
-    },
-    ar: {
-      title: 'بيت الظل',
-      year: '2026',
-      location: 'سامراء، العراق',
-      type: 'بيت سكني',
-      format: 'تصميم أولي',
-      area: 'قطعة 220 م² · طابقان',
-      summary: 'بيت من الطابوق في سامراء، يلتف حول فناء مظلل خلف مشربية من الطابوق.',
-      concept: {
-        title: 'الضوء يدخل، والنظر يتوقف',
-        text: [
-          'يقع البيت على قطعة 11 × 20 م بين جيرانه، وواجهته إلى الشرق، فتستقبل شمس الصباح حتى الظهر. تغطي الطابق الأول مشربية من الطابوق: تكسر الشمس وتحجب الغرف، ويمر الضوء بين الطابوق.',
-          'خلف جدار الشارع يقود ممر مستقيم من الباب إلى الفناء. يفصل الفناء بين الضيوف والعائلة، ويوصل الضوء والهواء إلى الغرف من حوله. ويعود نقش الطابوق سقفًا فوق الرواق، فيقع ظله على الأرض.',
-        ],
-      },
-      stages: {
-        title: 'بناء المشربية',
-        items: [
-          { title: 'فتحة 12 سم', text: 'تُترك 12 سم بين كل طابوقتين في الصف الأول.' },
-          { title: 'إزاحة 18 سم', text: 'يُزاح الصف الثاني، فتغطي كل طابوقة فتحة وتستند 6 سم على كل من الطابوقتين تحتها.' },
-          { title: 'سيخ التسليح', text: 'يمر سيخ حديد داخل المونة ويربط الصف بالإطار.' },
-          { title: 'التكرار', text: 'تتكرر الصفوف حتى تملأ إطار الطابوق.' },
-        ],
-      },
-      captions: {
-        '01': { title: 'واجهة الشارع', text: 'الطابوق يحجب النظر، والضوء يمر بينه.' },
-        '02': { title: 'الموقع والشمس', text: 'تستقبل الواجهة شمس الصباح حتى الظهر.' },
-        '03': { title: 'الطابق الأرضي', text: 'الفناء يوزع الحركة بين الضيوف والعائلة.' },
-        '04': { title: 'الطابق الأول', text: 'ثلاث غرف نوم وبلكونتان وتراس مزروع.' },
-        '05': { title: 'المدخل', text: 'ممر مستقيم من الباب إلى الفناء.' },
-        '06': { title: 'الفناء', text: 'يعود نقش الطابوق ظلًا تحت سقف الرواق.' },
-        '07': { title: 'المشربية', text: 'كل طابوقة تستند 6 سم على كل من الطابوقتين تحتها.' },
-        '08': { title: 'خلف المشربية', text: 'بلكونة خاصة داخل الواجهة.' },
-        '09': { title: 'القوس', text: 'أربع طبقات طابوق تتدرج حتى الباب.' },
-        '10': { title: 'التراس المزروع', text: 'حديقة مفتوحة فوق الكراج.' },
-        '11': { title: 'المساء', text: 'ضوء دافئ يحدد القوس والباب.' },
       },
     },
   },
