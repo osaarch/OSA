@@ -1644,6 +1644,11 @@ html[lang='ar'] .site-foot {
   .blk-pair .shot:nth-child(2) {
     margin-top: 0;
   }
+  .is-pano .frame-img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: var(--focus) 50%;
+  }
   .blk-offsetR,
   .blk-offsetL {
     padding: 0 var(--pad);
@@ -2696,7 +2701,17 @@ html.pj-ready:not(.pj-done) :is(.menu a, .ctl, .back, .corner-link) {
 /* ═══════════════════════════════════════════════════════════════════════════
    COURSES (src/pages/Courses.jsx, words in src/courses.js)
    ═══════════════════════════════════════════════════════════════════════════ */
+/* --edge: the line the menu stands on; a column of the wall stands on it too */
+.arches {
+  --edge: 48px;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .cs-wrap {
+  position: relative;
   margin-left: calc(var(--rail) + var(--pad));
   padding: 13vh var(--pad) 12vh 0;
   max-width: 1500px;

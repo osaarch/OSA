@@ -5,21 +5,22 @@ import { whatsappLink } from '../content'
 import { coursesText } from '../courses'
 import { Reveal } from '../ui/Frame'
 import { Arrow } from '../ui/Arrow'
+import { Arches } from '../ui/Arches'
 import line from '../assets/courses/line.webp'
 import clay from '../assets/courses/clay.webp'
 import render from '../assets/courses/render.webp'
-import portLine from '../assets/courses/port-line.webp'
-import portClay from '../assets/courses/port-clay.webp'
-import portImage from '../assets/courses/port-image.webp'
+import houseLine from '../assets/courses/house-line.webp'
+import houseClay from '../assets/courses/house-clay.webp'
+import houseImage from '../assets/courses/house-image.webp'
 import lightClay from '../assets/courses/light-clay.webp'
 import lightDay from '../assets/courses/light-day.webp'
 import lightNight from '../assets/courses/light-night.webp'
 
 // from the first picture to the last: each set is one camera on one of his projects, aligned to the pixel
-// (Al Rafidain Stadium, then two views of The Promethean Port, the Tesla headquarters in Port Said)
+// (Al Rafidain Stadium, then the front of House of Shade, then the Tesla building of The Promethean Port)
 const SETS = {
   rhino: [line, clay, render],
-  revit: [portLine, portClay, portImage],
+  revit: [houseLine, houseClay, houseImage],
   d5: [lightClay, lightDay, lightNight],
 }
 
@@ -138,6 +139,7 @@ export default function Courses({ which }) {
   const open = t.packs.findIndex((p) => p.slug === which) // #courses-revit opens that package
   return (
     <main className="page courses" aria-labelledby="courses-title">
+      <Arches />
       <div className="cs-wrap">
         <header className="cs-head">
           <Reveal as="h1" id="courses-title" className="cs-title">

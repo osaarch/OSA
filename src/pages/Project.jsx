@@ -49,7 +49,7 @@ export function buildBlocks(project) {
       blocks.push({ kind: 'pair', imgs: imgs.slice(i, i + 2) })
       i += 2
     } else {
-      blocks.push({ kind: kind === 'pair' ? 'full' : kind, imgs: [imgs[i]] })
+      blocks.push({ kind: kind === 'pair' ? 'full' : kind, imgs: [imgs[i]], focus: project.focus?.[i] })
       i += 1
     }
   }
@@ -463,7 +463,7 @@ export default function Project({ slug, go }) {
 
         <section className="p-seq" aria-label={`${project.title} — images`}>
           {blocks.map((b, bi) => (
-            <div className={`blk blk-${b.kind}`} key={bi}>
+            <div className={`blk blk-${b.kind}${b.focus ? ' is-pano' : ''}`} style={b.focus ? { '--focus': b.focus } : undefined} key={bi}>
               {b.imgs.map((im, ii) => (
                 <Reveal as="figure" className="shot" key={ii} delay={0.08 * ii}>
                   <div className="shot-media">

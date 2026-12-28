@@ -31,8 +31,8 @@ npm run build:single   # optional: ONE self-contained index.html in dist-single/
    * **`logo.svg`** (or `.png` / `.webp`) is the project's **logo** — it has its own place on the WORKS
      stage, at the end of the 3D journey and at the top of the project page
 4. **Captions** are looked up by the number a file starts with: `captions: { '03': { title, text } }`
-   applies to `03-anything.jpg`. Slots without an image yet (Al Rafidain Stadium: `01` and `03`) are simply
-   not shown — drop `01-….jpg` / `03-….jpg` into the folder and they appear with their captions.
+   applies to `03-anything.jpg`. Slots without an image yet are simply
+   not shown: drop a picture with that number into the folder and it appears with its caption.
 5. To add a project, add an entry **at the top of** `projectData` (the newest project always comes first) and create its folder. A project page can carry:
    `subtitle`, `tagline`, `credit`, `description` (overview paragraphs), `concept { title, text[] }`,
    `stages { title, items[{ title, text }] }`, `sections [{ title, text[] }]` (e.g. *Shared Public Ground*,

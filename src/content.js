@@ -247,8 +247,10 @@ const projectData = [
     slug: 'al-rafidain-stadium',
     scene: 'stadium',
     // the cover (WORKS page) and the images of the project, by the number they start with
-    // in src/assets/projects/al-rafidain-stadium/   (01-…, 02-…, 03-…, 04-…)
+    // in src/assets/projects/al-rafidain-stadium/   (01-… to 05-…)
     coverFile: '04-river-and-architecture.jpg',
+    rhythm: ['full', 'offsetR', 'offsetR', 'full', 'offsetR'], // panoramas: always one to a row
+    focus: ['40%', '64%', '54%', '50%', '11%'], // on a phone they are trimmed to 16:9 around this point
     form: 'stadium', // the form-generation drawing: src/assets/form/stadium.json
     en: {
       title: 'Al Rafidain Stadium',
@@ -283,10 +285,11 @@ const projectData = [
         text: "Faceted roof planes, dark glazing and planted ground define the project's visual expression. Glazing in a very dark brown tone, approaching black, creates recessed surfaces beneath the angular roof forms.",
       },
       captions: {
-        '01': { title: 'A Landscape of Fragments', text: 'The main stadium, secondary stadium and supporting volumes form a connected composition across the site.' },
-        '02': { title: 'Emerging from the Ground', text: "Tilted planes translate the concept of uplifted terrain into the stadium's architectural profile." },
-        '03': { title: 'Inside the Bowl', text: 'The seating bowl gathers spectators around the pitch beneath the articulated roof.' },
+        '01': { title: 'The Approach', text: 'A ramp carries people over the planted ground to the entrance between the fragments.' },
+        '02': { title: 'The Ground Lifts', text: 'By the road, the same tilted planes rise out of the grass at a smaller scale.' },
+        '03': { title: 'Emerging from the Ground', text: "Tilted planes translate the concept of uplifted terrain into the stadium's architectural profile." },
         '04': { title: 'River and Architecture', text: 'Water and planted ground connect the stadium with its surrounding landscape.' },
+        '05': { title: 'Pitches by the River', text: 'Open pitches lie between the main stadium and the smaller volumes, beside the water.' },
       },
     },
     ar: {
@@ -321,10 +324,11 @@ const projectData = [
         text: 'تحدّد أسطحُ السقف المضلّعة والزجاج الداكن والأرض المزروعة التعبير البصري للمشروع. ويخلق الزجاج بلونه البنّي الداكن جدًّا، المقارب للأسود، أسطحًا غائرة تحت الأشكال الزاويّة للسقف.',
       },
       captions: {
-        '01': { title: 'مشهد من الشظايا', text: 'يشكّل الملعب الرئيسي والملعب الثانوي والكتل المساندة تكوينًا متصلًا عبر الموقع.' },
-        '02': { title: 'ينبثق من الأرض', text: 'تترجم المستويات المائلة فكرة الأرض المرتفعة إلى الشكل المعماري للملعب.' },
-        '03': { title: 'داخل المدرّج', text: 'يجمع مدرّج الجلوس المتفرجين حول الملعب تحت السقف المفصّل.' },
+        '01': { title: 'الوصول', text: 'ممر مائل يحمل الناس فوق الأرض المزروعة إلى المدخل بين الشظايا.' },
+        '02': { title: 'الأرض ترتفع', text: 'قرب الطريق، ترتفع المستويات المائلة نفسها من العشب بمقياس أصغر.' },
+        '03': { title: 'ينبثق من الأرض', text: 'تترجم المستويات المائلة فكرة الأرض المرتفعة إلى الشكل المعماري للملعب.' },
         '04': { title: 'النهر والعمارة', text: 'يربط الماء والأرض المزروعة الملعب بمحيطه الطبيعي.' },
+        '05': { title: 'ملاعب عند النهر', text: 'ملاعب مفتوحة بين الملعب الرئيسي والكتل الأصغر، بجانب الماء.' },
       },
     },
   },
@@ -597,6 +601,7 @@ function buildProjects(lang) {
       scene: p.scene,
       form: p.form,
       rhythm: p.rhythm,
+      focus: p.focus,
       placeholder: p.placeholder,
       ...text,
       index: i,
